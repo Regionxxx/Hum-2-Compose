@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hum 2 Compose · 哼唱工作台</title>
+<link rel="stylesheet" href="studio.css">
+<main>
+<header><div class="brand"><svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#134d44"/><path d="M8 17v6m6-13v20m6-15v10m6-17v24m6-17v10" stroke="#d5ffad" stroke-width="3" stroke-linecap="round"/></svg>Hum 2 Compose</div><span class="local">●　仅在本机处理</span></header>
+<div class="intro"><div><h1>哼一段，听它成曲。</h1><p>录下清唱或导入音频，先核对旋律，再选伴奏。每段最长 30 秒。</p></div>
+<div class="row"><button id="record" class="filled"><span class="dot"></span>开始录音</button><button id="upload">导入音频</button><input id="file" type="file" hidden accept="audio/*,.wav,.mp3,.m4a,.webm"></div></div>
+<div id="message" role="status"></div>
+<section class="editor">
+<div class="head"><div><small>01　旋律</small><h2 id="name">示例 · 合成哼唱</h2></div>
+<div class="row"><button id="demo">加载示例</button><button id="saveSource">保存原声</button><button id="undo" disabled>撤销</button><button id="confirm" class="filled">确认旋律</button></div></div>
+<div class="plot"><canvas id="score" height="226" aria-label="旋律音高和录音波形"></canvas></div>
+<div class="lane"><div class="row"><button id="original">▶ 原声</button><button id="melody">▶ 旋律</button><button id="stop" aria-label="停止并回到开头">■ 停止</button></div><input id="seek" aria-label="播放位置" type="range" value="0" min="0" max="10" step=".01"><output id="clock"></output></div>
+<div class="tools"><div class="row"><button id="prev" aria-label="上一个音符">‹</button><b id="note"></b><button id="next" aria-label="下一个音符">›</button></div><div class="row">
+<button id="down">− 半音</button><button id="up">+ 半音</button><button id="merge">合并后音</button><button id="split">平分</button><button id="remove">删除</button></div></div>
+<div class="caption"><span id="summary"></span><span>点击音符试听并选中 · 橙色为当前音符</span></div>
+</section>
+<section class="mix">
+<div class="head"><div><small>02　编曲</small><h2>给旋律加伴奏</h2></div>
+<div class="row"><label>速度 <input id="bpm" type="number" min="50" max="180" value="96"> BPM</label><button id="flow" aria-pressed="true">轻柔分解</button><button id="beat" aria-pressed="false">律动鼓组</button></div></div>
+<p id="hint">确认旋律后可试听和导出。速度只影响伴奏，保留哼唱的原始时间。</p>
+<div id="mixer" hidden></div>
+<div class="head"><button id="full" class="filled" disabled>▶ 听编曲</button><div class="row"><button id="wav" disabled>导出混音 WAV</button><button id="midi" disabled>导出多轨 MIDI</button></div></div>
+</section>
+<footer>Hum 2 Compose　/　单声部实验版　·　刷新或换录音前请先导出，页面不保存录音。</footer>
+<audio id="player" hidden></audio>
+</main>
+<script src="pitch.js"></script><script src="music.js"></script><script src="studio.js"></script>
+</html>

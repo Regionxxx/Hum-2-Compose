@@ -1,0 +1,248 @@
+'use strict';
+const $=id=>document.getElementById(id);
+const player=$('player'),canvas=$('score'),pen=canvas.getContext('2d');
+const labels=['电钢琴','吉他','电贝斯','鼓组'];
+const sliders=[], playKeys=['original','melody','full'];
+let samples, analysis, notes=[], locked=null, selected=0, duration=0, style='flow';
+let plan, stems, history=[], levels=[1,.85,.8,.7], muted=[false,false,false,false],solo=-1;
+let rectangles=[], mode='', url='', cursor=0, recorder, timer, loading=false;
+const noteName=n=>['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'][n%12]+(Math.floor(n/12)-1);
+const copy=a=>a.map(n=>({...n}));
+const report=msg=>{$('message').textContent=msg};
+
+function stop(reset=true){
+  player.pause();mode='';
+  playKeys.forEach(k=>$(k).classList.remove('active'));
+  if(reset)cursor=0;
+  draw();
+}
+function play(audio,key,pos=0){
+  stop(false);
+  if(url)URL.revokeObjectURL(url);
+  url=URL.createObjectURL(new Blob([Music.wav(audio)],{type:'audio/wav'}));
+  player.src=url;
+  mode=key;
+  if(key!=='note')$(key).classList.add('active');
+  player.currentTime=pos;
+  const current=url;
+  player.play().catch(e=>{
+    if(current===url&&e.name!=='AbortError'){stop();report('无法播放。'+e.message)}
+  });
+}
+player.onended=()=>stop();
+$('stop').onclick=()=>stop();
+$('seek').oninput=e=>{
+  cursor=+e.target.value;
+  if(mode && mode!=='note')player.currentTime=cursor;
+  draw();
+};
+function refresh(){
+  if(!player.paused && mode && mode!=='note'){
+    cursor=Math.min(duration,player.currentTime);draw();
+  }
+  requestAnimationFrame(refresh);
+}
+
+function draw(){
+  if(!samples)return;
+  const w=canvas.clientWidth,h=226,ratio=window.devicePixelRatio||1;
+  if(canvas.width!==Math.round(w*ratio)||canvas.height!==Math.round(h*ratio)){
+    canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio);
+  }
+  pen.setTransform(ratio,0,0,ratio,0,0);pen.clearRect(0,0,w,h);
+  const left=39, width=w-left-12, x=t=>left+t/duration*width;
+  const low=Math.min(...notes.map(n=>n.pitch))-1, high=Math.max(...notes.map(n=>n.pitch))+1;
+  const step=Math.min(19,132/(high-low)),y=p=>81+((high+low)/2-p)*step;
+  pen.font='11px Segoe UI';pen.textAlign='left';
+  for(let m=low;m<=high;m+=Math.max(2,Math.ceil(17/step))){
+    pen.fillStyle='#37635c';pen.fillRect(left,y(m),width,1);pen.fillStyle='#b1ccc2';pen.fillText(noteName(m),9,y(m)+4);
+  }
+  for(let t=0;t<duration;t+=Math.max(1,Math.ceil(duration*49/width))){
+    pen.fillStyle='#29544d';pen.fillRect(x(t),9,1,190);pen.fillStyle='#afd0c1';pen.fillText(t+'s',x(t),215);
+  }
+  pen.fillStyle='#87b8a7';
+  const span=Math.ceil(samples.length/width);
+  for(let i=0;i<width;i++){
+    let m=0;
+    const a=Math.floor(i/width*samples.length);
+    for(let j=a;j<Math.min(a+span,samples.length);j+=4)m=Math.max(m,Math.abs(samples[j]));
+    const v=Math.min(17,Math.max(.6,33*m));
+    pen.fillRect(left+i,181-v,1,2*v);
+  }
+  rectangles=notes.map((n,i)=>{
+    const rx=x(n.start), ry=y(n.pitch), rw=Math.max(2,x(n.end)-rx-1),rh=Math.max(5,Math.min(step*.92,15));
+    pen.fillStyle=selected===i?'#ffab77':'#c6f6a6';
+    pen.beginPath();pen.roundRect(rx,ry-rh/2,rw,rh,Math.min(4,rw/2));pen.fill();
+    if(rw>31&&rh>=13){pen.fillStyle='#163e37';pen.fillText(noteName(n.pitch),rx+4,ry+4)}
+    return {rx,ry,rw};
+  });
+  pen.fillStyle='#fff';pen.fillRect(x(cursor),7,1.6,193);
+  $('seek').value=cursor;$('clock').value=cursor.toFixed(1)+' / '+duration.toFixed(1)+' s';
+}
+window.onresize=draw;
+canvas.onclick=e=>{
+  const hit=rectangles.findIndex(r=>e.offsetX>=r.rx-1&&e.offsetX<=r.rx+r.rw+1&&Math.abs(e.offsetY-r.ry)<13);
+  if(hit>=0)choose(hit);
+};
+
+function update(){
+  const n=notes[selected];
+  $('note').textContent=noteName(n.pitch)+' · '+(selected+1)+' / '+notes.length;
+  $('prev').disabled=selected===0;$('next').disabled=selected===notes.length-1;
+  $('up').disabled=n.pitch>=96;$('down').disabled=n.pitch<=24;
+  $('split').disabled=n.end-n.start<.16;$('merge').disabled=selected===notes.length-1;
+  $('remove').disabled=notes.length===1;
+  $('undo').disabled=!history.length;
+  $('summary').textContent=analysis.notes.length+' 个识别音符 · '+(locked?'已确认 '+notes.length+' 个':'当前 '+notes.length+' 个')+' · '+n.start.toFixed(2)+'–'+n.end.toFixed(2)+' 秒';
+  $('confirm').textContent=locked?'已确认旋律':'确认旋律';$('confirm').disabled=!!locked;
+  for(const id of ['wav','midi','full'])$(id).disabled=!locked;
+  $('mixer').hidden=!locked;
+  $('hint').textContent=locked?'独听只影响试听。WAV 保留音量和静音，MIDI 保留所有声部。':'确认旋律后可试听和导出。速度只影响伴奏，保留哼唱的原始时间。';
+  draw();
+}
+function preview(){
+  const n=notes[selected];
+  play(Music.mix(Music.render(Music.arrange([{...n,start:0,end:Math.min(1,n.end-n.start)}],96,'solo'),0),[1,0,0,0]),'note');
+}
+function choose(i){selected=i;cursor=notes[i].start;update();preview()}
+function invalidate(){
+  stop();locked=null;plan=null;stems=null;solo=-1;update();
+}
+function edit(action){
+  history.push({notes:copy(notes),selected});action(notes[selected]);
+  selected=Math.min(notes.length-1,selected);invalidate();choose(selected);
+}
+$('prev').onclick=()=>choose(selected-1);
+$('next').onclick=()=>choose(selected+1);
+$('up').onclick=()=>edit(n=>n.pitch++);
+$('down').onclick=()=>edit(n=>n.pitch--);
+$('remove').onclick=()=>edit(()=>notes.splice(selected,1));
+$('merge').onclick=()=>edit(n=>{n.end=notes[selected+1].end;notes.splice(selected+1,1)});
+$('split').onclick=()=>edit(n=>{
+  const next={...n,start:(n.start+n.end)/2};
+  n.end=next.start;notes.splice(selected+1,0,next);
+});
+$('undo').onclick=()=>{({notes,selected}=history.pop());invalidate()};
+$('confirm').onclick=()=>{
+  stop();locked=Object.freeze(copy(notes).map(Object.freeze));arrange();update();
+};
+
+function mix(forExport=false){
+  const gains=levels.map((v,i)=>muted[i]?0:v);
+  return Music.mix(stems,gains,forExport?-1:solo);
+}
+function listen(key){
+  if(key===mode){stop();return}
+  const pos=cursor>=duration-.02||mode==='note'?0:cursor;
+  if(key==='original')play([samples],key,pos);
+  if(key==='melody')play(Music.mix(Music.render(Music.arrange(notes,96,'solo'),duration),[1,0,0,0]),key,pos);
+  if(key==='full')play(mix(),key,pos);
+}
+playKeys.forEach(k=>$(k).onclick=()=>listen(k));
+function mixControls(){
+  sliders.forEach(({row,volume,out,mute,single},i)=>{
+    row.hidden=!plan.tracks[i].length;
+    volume.value=levels[i]*100;out.value=Math.round(levels[i]*100)+'%';
+    mute.setAttribute('aria-pressed',muted[i]);single.setAttribute('aria-pressed',i===solo);
+  });
+}
+function remix(){
+  mixControls();
+  if(mode==='full')play(mix(),'full',Math.min(duration,player.currentTime));
+}
+labels.forEach((label,i)=>{
+  const row=document.createElement('div');row.className='track';
+  row.innerHTML='<span>'+label+'</span><input aria-label="'+label+'音量" type="range" min="0" max="100"><output></output><button>独听</button><button>静音</button>';
+  const [,volume,out,single,mute]=row.children;
+  volume.oninput=()=>{out.value=volume.value+'%'};
+  volume.onchange=()=>{levels[i]=+volume.value/100;remix()};
+  single.onclick=()=>{solo=solo===i?-1:i;if(solo===i)muted[i]=false;remix()};
+  mute.onclick=()=>{muted[i]=!muted[i];if(solo===i)solo=-1;remix()};
+  $('mixer').append(row);sliders.push({row,volume,out,single,mute});
+});
+function arrange(){
+  for(const id of ['flow','beat'])$(id).setAttribute('aria-pressed',id===style);
+  if(!locked)return;
+  stop();solo=-1;
+  const bpm=Math.max(50,Math.min(180,Math.round(+$('bpm').value||96)));
+  $('bpm').value=bpm;
+  plan=Music.arrange(locked,bpm,style);
+  stems=Music.render(plan,duration);mixControls();
+}
+for(const id of ['flow','beat'])$(id).onclick=()=>{style=id;arrange()};
+$('bpm').onchange=()=>{$('bpm').value=Math.max(50,Math.min(180,Math.round(+$('bpm').value||96)));arrange()};
+function download(bytes,filename,type){
+  const a=document.createElement('a');a.download=filename;
+  a.href=URL.createObjectURL(new Blob([bytes],{type}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+}
+$('wav').onclick=()=>download(Music.wav(mix(true)),'hum-'+style+'.wav','audio/wav');
+$('saveSource').onclick=()=>download(Music.wav([samples]),'hum-input.wav','audio/wav');
+$('midi').onclick=()=>download(Music.midi(plan),'hum-'+style+'.mid','audio/midi');
+
+function load(pcm,name){
+  const result=Pitch.analyze(pcm,Music.sr);
+  if(!result.notes.length)throw Error('没有找到稳定的单音。请靠近麦克风，清楚地哼几个长音。原片段已保留。');
+  stop();analysis=result;samples=pcm;duration=pcm.length/Music.sr;
+  notes=copy(result.notes);selected=0;history=[];levels=[1,.85,.8,.7];muted=levels.map(()=>false);
+  $('seek').max=duration;$('name').textContent=name;report('');invalidate();
+}
+function busy(value){
+  loading=value;
+  document.querySelectorAll('section').forEach(section=>section.inert=value);
+  for(const id of ['upload','demo'])$(id).disabled=value;
+  $('record').disabled=value&&!recorder;
+}
+async function decode(file,name){
+  stop();
+  busy(true);report('正在分析音高…');
+  try{
+    if(file.size>32*1024*1024)throw Error('文件过大，请选择 32 MB 以内的短片段。');
+    const bytes=await file.arrayBuffer();
+    const context=new OfflineAudioContext(1,1,Music.sr);
+    const sound=await context.decodeAudioData(bytes);
+    if(sound.duration>30.001)throw Error('片段超过 30 秒，请先截取需要的部分。');
+    const data=new Float32Array(sound.length);
+    for(let c=0;c<sound.numberOfChannels;c++){
+      const input=sound.getChannelData(c);
+      for(let i=0;i<data.length;i++)data[i]+=input[i]/sound.numberOfChannels;
+    }
+    load(data,name);
+  }catch(e){report(e.name==='EncodingError'?'音频无法解码，请换用 PCM WAV 文件。':e.message)}
+  finally{busy(false)}
+}
+$('upload').onclick=()=>$('file').click();
+$('file').onchange=e=>{
+  const file=e.target.files[0];if(file)decode(file,file.name);e.target.value='';
+};
+$('record').onclick=async()=>{
+  if(recorder){if(recorder.state==='recording')recorder.stop();return}
+  if(loading)return;
+  stop();busy(true);
+  let stream;
+  try{
+    if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)throw Error('当前环境无法录音，请导入音频，或使用本机 Chrome、Edge 打开。');
+    stream=await navigator.mediaDevices.getUserMedia({audio:true});
+    const parts=[],r=new MediaRecorder(stream);recorder=r;
+    let failed=false;
+    r.onerror=()=>{failed=true};
+    r.ondataavailable=e=>{if(e.data.size)parts.push(e.data)};
+    r.onstop=()=>{
+      clearInterval(timer);stream.getTracks().forEach(t=>t.stop());
+      recorder=null;$('record').textContent='开始录音';
+      if(failed||!parts.length){report('录音未完成，请检查麦克风后重试。');busy(false);return}
+      decode(new Blob(parts,{type:r.mimeType}),'我的哼唱');
+    };
+    r.start();busy(true);report('录音中，请单独哼唱。');const started=performance.now();
+    const time=()=>{
+      const elapsed=(performance.now()-started)/1000;
+      $('record').textContent='结束录音 '+Math.floor(elapsed)+'s';
+      if(elapsed>=29.5&&r.state==='recording')r.stop();
+    };
+    time();timer=setInterval(time,150);
+  }catch(e){
+    stream?.getTracks().forEach(t=>t.stop());recorder=null;busy(false);
+    report(e.name==='NotAllowedError'?'麦克风权限未开启，可以直接导入录音。':e.message);
+  }
+};
+$('demo').onclick=()=>load(Pitch.demo(),'示例 · 合成哼唱');
+$('demo').click();refresh();
