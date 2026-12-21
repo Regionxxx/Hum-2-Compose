@@ -70,6 +70,27 @@ const Pitch = (() => {
       const window=frames.slice(Math.max(0,i-3),i+4).filter(v=>v.pitch);
       return window.length>=4?median(window.map(v=>v.pitch)):null;
     });
+    // A brief energy valley can separate repeated attacks without interrupting
+    // the longer pitch window. Require sustained energy on both sides.
+    const energy=frames.map((f,i)=>{
+      const center=i*hop+span/2;
+      let power=0;
+      for(let k=center-hop/2;k<center+hop/2;k++)power+=x[k]*x[k];
+      return Math.sqrt(power/hop);
+    });
+    const attacks=new Set();
+    function side(i){
+      return median(energy.slice(i-2,i+3));
+    }
+    let last=-10;
+    for(let i=8;i<energy.length-8;i++){
+      if(i-last<8 || energy[i]>energy[i-1] || energy[i]>=energy[i+1])continue;
+      const a=side(i-6),b=side(i+6);
+      const floor=Math.min(a,b);
+      if(floor<peak*.06 || energy[i]>.18*floor || Math.max(energy[i-1],energy[i+1])>.55*floor)continue;
+      if(!smooth[i-5] || !smooth[i+5] || Math.abs(smooth[i-5]-smooth[i+5])>.55)continue;
+      attacks.add(i);last=i;
+    }
     const notes=[];
     let group=[];
     function finish(){
@@ -79,12 +100,14 @@ const Pitch = (() => {
         const end=frames[group[group.length-1]].time+.005;
         const note={start,end,pitch:Math.round(midi),confidence:median(group.map(i=>frames[i].confidence||0))};
         const prev=notes[notes.length-1];
-        if(prev && prev.pitch===note.pitch && start-prev.end<.055) prev.end=end;
+        const repeated=prev && [...attacks].some(i=>frames[i].time>=prev.end-.01 && frames[i].time<=start+.01);
+        if(prev && !repeated && prev.pitch===note.pitch && start-prev.end<.055) prev.end=end;
         else notes.push(note);
       }
       group=[];
     }
     for(let i=0;i<smooth.length;i++){
+      if(attacks.has(i)) finish();
       if(smooth[i]==null){finish();continue}
       if(group.length){
         const center=median(group.slice(-20).map(k=>smooth[k]));

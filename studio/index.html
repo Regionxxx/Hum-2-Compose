@@ -9,6 +9,19 @@
 <div class="intro"><div><h1>哼一段，听它成曲。</h1><p>录下清唱或导入音频，先核对旋律，再选伴奏。每段最长 30 秒。</p></div>
 <div class="row"><button id="record" class="filled"><span class="dot"></span>开始录音</button><button id="upload">导入音频</button><input id="file" type="file" hidden accept="audio/*,.wav,.mp3,.m4a,.webm"></div></div>
 <div id="message" role="status"></div>
+<section class="benchmark">
+<details id="bench">
+<summary>熟歌测试 <span>听参考，哼一遍，看看像哪首</span></summary>
+<div class="row">
+<select aria-label="参考旋律" id="song"></select>
+<button id="reference">▶ 听参考</button>
+<button id="probe">测试短间隙连唱</button>
+</div>
+<p>听完整段后，点上方「开始录音」或「导入音频」。允许整体换调和变速。比对使用最初识别的音符，手动改音不影响结果。</p>
+<div id="matchResult" aria-live="polite"></div>
+<div id="probeResult" aria-live="polite" hidden></div>
+</details>
+</section>
 <section class="editor">
 <div class="head"><div><small>01　旋律</small><h2 id="name">示例 · 合成哼唱</h2></div>
 <div class="row"><button id="demo">加载示例</button><button id="saveSource">保存原声</button><button id="undo" disabled>撤销</button><button id="confirm" class="filled">确认旋律</button></div></div>
@@ -28,5 +41,5 @@
 <footer>Hum 2 Compose　/　单声部实验版　·　刷新或换录音前请先导出，页面不保存录音。</footer>
 <audio id="player" hidden></audio>
 </main>
-<script src="pitch.js"></script><script src="music.js"></script><script src="studio.js"></script>
+<script src="pitch.js"></script><script src="music.js"></script><script src="benchmark.js"></script><script src="studio.js"></script>
 </html>

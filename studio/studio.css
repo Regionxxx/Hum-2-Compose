@@ -15,3 +15,10 @@ output{font-variant-numeric:tabular-nums}.tools{border-top:1px solid #e3e8dd;pad
 .mix p{margin:14px 0}.track{border-top:1px solid #e3e8dd;padding:11px 0}.track span{width:100px}.track input{min-width:25px;flex:1}.track output{width:44px}
 #mixer{margin-bottom:16px}#message:not(:empty){background:#ffeddb;padding:12px;border-radius:10px;color:#843d22}
 @media(max-width:620px){section{padding:14px}.intro{margin:18px 0}.brand{font-size:17px}.local{font-size:11px}button{padding:9px 10px}header{gap:5px}.track{gap:5px}.track span{width:65px}.track button{padding:6px}.caption{gap:4px}.lane .row{width:100%}.row{gap:5px}.head>div{max-width:100%}}
+.benchmark{padding:14px 22px}
+.benchmark summary{cursor:pointer;font-weight:600}
+.benchmark summary span{font-weight:400;color:#567068;margin-left:10px;font-size:13px}
+.benchmark .row{margin:14px 0}
+.benchmark select{font:inherit;color:inherit;border:1px solid #d3ded6;border-radius:10px;padding:9px;background:white}
+.benchmark #matchResult,.benchmark #probeResult{margin-top:12px;padding:12px 15px;background:#edf4e5;border-radius:10px;white-space:pre-line;overflow-wrap:anywhere}
+.benchmark #probeResult{background:#f3f1e9}

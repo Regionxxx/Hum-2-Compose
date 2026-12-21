@@ -12,6 +12,7 @@ const report=msg=>{$('message').textContent=msg};
 
 function stop(reset=true){
   player.pause();mode='';
+  $('reference').textContent='▶ 听参考';
   playKeys.forEach(k=>$(k).classList.remove('active'));
   if(reset)cursor=0;
   draw();
@@ -22,7 +23,8 @@ function play(audio,key,pos=0){
   url=URL.createObjectURL(new Blob([Music.wav(audio)],{type:'audio/wav'}));
   player.src=url;
   mode=key;
-  if(key!=='note')$(key).classList.add('active');
+  if(key==='reference')$('reference').textContent='■ 停止参考';
+  else if(key!=='note')$(key).classList.add('active');
   player.currentTime=pos;
   const current=url;
   player.play().catch(e=>{
@@ -33,11 +35,11 @@ player.onended=()=>stop();
 $('stop').onclick=()=>stop();
 $('seek').oninput=e=>{
   cursor=+e.target.value;
-  if(mode && mode!=='note')player.currentTime=cursor;
+  if(playKeys.includes(mode))player.currentTime=cursor;
   draw();
 };
 function refresh(){
-  if(!player.paused && mode && mode!=='note'){
+  if(!player.paused && playKeys.includes(mode)){
     cursor=Math.min(duration,player.currentTime);draw();
   }
   requestAnimationFrame(refresh);
@@ -179,12 +181,13 @@ $('wav').onclick=()=>download(Music.wav(mix(true)),'hum-'+style+'.wav','audio/wa
 $('saveSource').onclick=()=>download(Music.wav([samples]),'hum-input.wav','audio/wav');
 $('midi').onclick=()=>download(Music.midi(plan),'hum-'+style+'.mid','audio/midi');
 
-function load(pcm,name){
+function load(pcm,name,example=false){
   const result=Pitch.analyze(pcm,Music.sr);
   if(!result.notes.length)throw Error('没有找到稳定的单音。请靠近麦克风，清楚地哼几个长音。原片段已保留。');
   stop();analysis=result;samples=pcm;duration=pcm.length/Music.sr;
   notes=copy(result.notes);selected=0;history=[];levels=[1,.85,.8,.7];muted=levels.map(()=>false);
   $('seek').max=duration;$('name').textContent=name;report('');invalidate();
+  showMatch(example);
 }
 function busy(value){
   loading=value;
@@ -244,5 +247,32 @@ $('record').onclick=async()=>{
     report(e.name==='NotAllowedError'?'麦克风权限未开启，可以直接导入录音。':e.message);
   }
 };
-$('demo').onclick=()=>load(Pitch.demo(),'示例 · 合成哼唱');
+// The selected song only controls the listening prompt. Retrieval is blind.
+for(const song of Benchmark.songs)$('song').add(new Option(song.title,song.id));
+const promptSong=()=>Benchmark.songs[$('song').selectedIndex];
+$('song').onchange=()=>{if(mode==='reference')stop();$('probeResult').hidden=true};
+$('bench').ontoggle=()=>{if(!$('bench').open&&mode==='reference')stop()};
+$('reference').onclick=()=>{
+  if(mode==='reference'){stop();return}
+  play([Benchmark.synth(Benchmark.score(promptSong()))],'reference');
+};
+function showMatch(example){
+  const result=Benchmark.match(analysis.notes);
+  const best=result.ranked[0];
+  const title=result.id?'最像《'+best.title+'》':'没有明确匹配';
+  const scores=result.ranked.map(item=>item.title+' '+Math.round(item.score*100)).join('　');
+  $('matchResult').textContent=(example?'内置示例（曲库外）':'当前输入')+' · '+title+'\n'+
+    '旋律相似分（满分 100）　'+scores+'\n只比较音高顺序，不能代表转写准确率。';
+}
+$('probe').onclick=()=>{
+  const song=promptSong(),variant=Benchmark.cases.find(c=>c.id==='joined');
+  const truth=Benchmark.score(song,variant);
+  const found=Pitch.analyze(Benchmark.synth(truth,variant),Music.sr).notes;
+  const r=Benchmark.measure(truth,found);
+  $('probeResult').hidden=false;
+  $('probeResult').textContent='独立合成测试 · '+song.title+' · 间隔 18 ms\n'+
+    '命中 '+r.hits+' / '+r.reference+'　错音 '+r.wrong+'　漏音 '+r.missing+'　多音 '+r.extra+
+    '\n平均起音误差 '+(r.onsetMs??'—')+' ms　平均时长误差 '+(r.durationMs??'—')+' ms';
+};
+$('demo').onclick=()=>load(Pitch.demo(),'示例 · 合成哼唱',true);
 $('demo').click();refresh();
