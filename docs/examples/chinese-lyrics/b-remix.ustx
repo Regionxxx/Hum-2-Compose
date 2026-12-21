@@ -1,0 +1,253 @@
+ustx_version: "0.7"
+name: 中文换词对照
+comment: 演唱轨需选择中文 DiffSinger 声库。电钢琴导唱默认静音。
+output_dir: Vocal
+cache_dir: UCache
+expressions: {}
+time_signatures:
+  - bar_position: 0
+    beat_per_bar: 4
+    beat_unit: 4
+tempos:
+  - position: 0
+    bpm: 96
+tracks:
+  - track_name: 填词演唱（选择中文声库）
+    singer: ""
+    phonemizer: OpenUtau.Core.DiffSinger.DiffSingerChinesePhonemizer
+    renderer_settings: {}
+    mute: false
+    solo: false
+    volume: 0
+    pan: 0
+  - track_name: 吉他、贝斯与鼓
+    singer: ""
+    phonemizer: ""
+    renderer_settings: {}
+    mute: false
+    solo: false
+    volume: 0
+    pan: 0
+  - track_name: 电钢琴导唱（参考）
+    singer: ""
+    phonemizer: ""
+    renderer_settings: {}
+    mute: true
+    solo: false
+    volume: 0
+    pan: 0
+voice_parts:
+  - name: 中文演唱
+    track_no: 0
+    position: 0
+    duration: 5760
+    notes:
+      - position: 1920
+        duration: 442
+        tone: 66
+        lyric: 哈
+        pitch:
+          data:
+            - x: -30
+              y: 0
+              shape: io
+            - x: 30
+              y: 0
+              shape: io
+          snap_first: true
+        vibrato:
+          length: 0
+          period: 175
+          depth: 25
+          shift: 0
+          drift: 0
+        phoneme_expressions: []
+        phoneme_overrides: []
+      - position: 2400
+        duration: 206
+        tone: 69
+        lyric: 基
+        pitch:
+          data:
+            - x: -30
+              y: 0
+              shape: io
+            - x: 30
+              y: 0
+              shape: io
+          snap_first: true
+        vibrato:
+          length: 0
+          period: 175
+          depth: 25
+          shift: 0
+          drift: 0
+        phoneme_expressions: []
+        phoneme_overrides: []
+      - position: 2640
+        duration: 653
+        tone: 71
+        lyric: 米
+        pitch:
+          data:
+            - x: -30
+              y: 0
+              shape: io
+            - x: 30
+              y: 0
+              shape: io
+          snap_first: true
+        vibrato:
+          length: 0
+          period: 175
+          depth: 25
+          shift: 0
+          drift: 0
+        phoneme_expressions: []
+        phoneme_overrides: []
+      - position: 3360
+        duration: 442
+        tone: 74
+        lyric: 呀
+        pitch:
+          data:
+            - x: -30
+              y: 0
+              shape: io
+            - x: 30
+              y: 0
+              shape: io
+          snap_first: true
+        vibrato:
+          length: 0
+          period: 175
+          depth: 25
+          shift: 0
+          drift: 0
+        phoneme_expressions: []
+        phoneme_overrides: []
+      - position: 3840
+        duration: 456
+        tone: 73
+        lyric: 菲
+        pitch:
+          data:
+            - x: -30
+              y: 0
+              shape: io
+            - x: 30
+              y: 0
+              shape: io
+          snap_first: true
+        vibrato:
+          length: 0
+          period: 175
+          depth: 25
+          shift: 0
+          drift: 0
+        phoneme_expressions: []
+        phoneme_overrides: []
+      - position: 4320
+        duration: 206
+        tone: 71
+        lyric: 比
+        pitch:
+          data:
+            - x: -30
+              y: 0
+              shape: io
+            - x: 30
+              y: 0
+              shape: io
+          snap_first: true
+        vibrato:
+          length: 0
+          period: 175
+          depth: 25
+          shift: 0
+          drift: 0
+        phoneme_expressions: []
+        phoneme_overrides: []
+      - position: 4560
+        duration: 624
+        tone: 69
+        lyric: 啾
+        pitch:
+          data:
+            - x: -30
+              y: 0
+              shape: io
+            - x: 30
+              y: 0
+              shape: io
+          snap_first: true
+        vibrato:
+          length: 0
+          period: 175
+          depth: 25
+          shift: 0
+          drift: 0
+        phoneme_expressions: []
+        phoneme_overrides: []
+      - position: 5280
+        duration: 211
+        tone: 66
+        lyric: 比
+        pitch:
+          data:
+            - x: -30
+              y: 0
+              shape: io
+            - x: 30
+              y: 0
+              shape: io
+          snap_first: true
+        vibrato:
+          length: 0
+          period: 175
+          depth: 25
+          shift: 0
+          drift: 0
+        phoneme_expressions: []
+        phoneme_overrides: []
+      - position: 5520
+        duration: 197
+        tone: 64
+        lyric: 呀
+        pitch:
+          data:
+            - x: -30
+              y: 0
+              shape: io
+            - x: 30
+              y: 0
+              shape: io
+          snap_first: true
+        vibrato:
+          length: 0
+          period: 175
+          depth: 25
+          shift: 0
+          drift: 0
+        phoneme_expressions: []
+        phoneme_overrides: []
+    curves: []
+wave_parts:
+  - name: backing.wav
+    track_no: 1
+    position: 0
+    relative_path: backing.wav
+    file_duration_ms: 8000
+    skip: 0
+    trim: 0
+    fadein: 0
+    fadeout: 0
+  - name: guide.wav
+    track_no: 2
+    position: 0
+    relative_path: guide.wav
+    file_duration_ms: 8000
+    skip: 0
+    trim: 0
+    fadein: 0
+    fadeout: 0

@@ -1,0 +1,522 @@
+ustx_version: "0.7"
+name: 哈基米 · 三连唱
+comment: AI 合成演唱 · 绮萱 v2.7.0 · DiffSinger。电钢琴导唱默认静音。
+output_dir: Vocal
+cache_dir: UCache
+expressions: {}
+time_signatures:
+  - bar_position: 0
+    beat_per_bar: 4
+    beat_unit: 4
+tempos:
+  - position: 0
+    bpm: 96
+tracks:
+  - track_name: 绮萱 · 中文演唱
+    singer: Qixuan_v2.7.0_DiffSinger_OpenUtau
+    phonemizer: OpenUtau.Core.DiffSinger.DiffSingerChinesePhonemizer
+    renderer_settings:
+      renderer: DIFFSINGER
+    mute: false
+    solo: false
+    volume: -1
+    pan: 0
+  - track_name: 吉他、贝斯与鼓
+    singer: ""
+    phonemizer: ""
+    renderer_settings: {}
+    mute: false
+    solo: false
+    volume: 0
+    pan: 0
+  - track_name: 电钢琴导唱（参考）
+    singer: ""
+    phonemizer: ""
+    renderer_settings: {}
+    mute: true
+    solo: false
+    volume: 0
+    pan: 0
+voice_parts:
+  - name: 中文演唱
+    track_no: 0
+    position: 0
+    duration: 5760
+    notes:
+      - position: 1920
+        duration: 260
+        tone: 69
+        lyric: 哈
+        pitch:
+          data:
+            - x: -46
+              y: 0
+              shape: io
+            - x: 39
+              y: 0
+              shape: io
+          snap_first: true
+        vibrato:
+          length: 0
+          period: 175
+          depth: 25
+          shift: 0
+          drift: 0
+        phoneme_expressions: []
+        phoneme_overrides: []
+      - position: 2180
+        duration: 220
+        tone: 71
+        lyric: 基
+        pitch:
+          data:
+            - x: -46
+              y: 0
+              shape: io
+            - x: 39
+              y: 0
+              shape: io
+          snap_first: true
+        vibrato:
+          length: 0
+          period: 175
+          depth: 25
+          shift: 0
+          drift: 0
+        phoneme_expressions: []
+        phoneme_overrides: []
+      - position: 2400
+        duration: 540
+        tone: 74
+        lyric: 米
+        pitch:
+          data:
+            - x: -46
+              y: 0
+              shape: io
+            - x: 39
+              y: 0
+              shape: io
+          snap_first: true
+        vibrato:
+          length: 0
+          period: 175
+          depth: 25
+          shift: 0
+          drift: 0
+        phoneme_expressions: []
+        phoneme_overrides: []
+      - position: 3120
+        duration: 250
+        tone: 69
+        lyric: 哈
+        pitch:
+          data:
+            - x: -46
+              y: 0
+              shape: io
+            - x: 39
+              y: 0
+              shape: io
+          snap_first: true
+        vibrato:
+          length: 0
+          period: 175
+          depth: 25
+          shift: 0
+          drift: 0
+        phoneme_expressions: []
+        phoneme_overrides: []
+      - position: 3370
+        duration: 230
+        tone: 71
+        lyric: 基
+        pitch:
+          data:
+            - x: -46
+              y: 0
+              shape: io
+            - x: 39
+              y: 0
+              shape: io
+          snap_first: true
+        vibrato:
+          length: 0
+          period: 175
+          depth: 25
+          shift: 0
+          drift: 0
+        phoneme_expressions: []
+        phoneme_overrides: []
+      - position: 3600
+        duration: 545
+        tone: 76
+        lyric: 米
+        pitch:
+          data:
+            - x: -46
+              y: 0
+              shape: io
+            - x: 39
+              y: 0
+              shape: io
+          snap_first: true
+        vibrato:
+          length: 0
+          period: 175
+          depth: 25
+          shift: 0
+          drift: 0
+        phoneme_expressions: []
+        phoneme_overrides: []
+      - position: 4320
+        duration: 240
+        tone: 73
+        lyric: 哈
+        pitch:
+          data:
+            - x: -46
+              y: 0
+              shape: io
+            - x: 39
+              y: 0
+              shape: io
+          snap_first: true
+        vibrato:
+          length: 0
+          period: 175
+          depth: 25
+          shift: 0
+          drift: 0
+        phoneme_expressions: []
+        phoneme_overrides: []
+      - position: 4560
+        duration: 240
+        tone: 71
+        lyric: 基
+        pitch:
+          data:
+            - x: -46
+              y: 0
+              shape: io
+            - x: 39
+              y: 0
+              shape: io
+          snap_first: true
+        vibrato:
+          length: 0
+          period: 175
+          depth: 25
+          shift: 0
+          drift: 0
+        phoneme_expressions: []
+        phoneme_overrides: []
+      - position: 4800
+        duration: 865
+        tone: 69
+        lyric: 米
+        pitch:
+          data:
+            - x: -46
+              y: 0
+              shape: io
+            - x: 39
+              y: 0
+              shape: io
+          snap_first: true
+        vibrato:
+          length: 0
+          period: 175
+          depth: 25
+          shift: 0
+          drift: 0
+        phoneme_expressions: []
+        phoneme_overrides: []
+    curves:
+      - abbr: pitd
+        xs:
+          - 1890
+          - 1965
+          - 2015
+          - 2081
+          - 2125
+          - 2145
+          - 2150
+          - 2225
+          - 2275
+          - 2316
+          - 2345
+          - 2365
+          - 2370
+          - 2445
+          - 2495
+          - 2735
+          - 2885
+          - 2905
+          - 3090
+          - 3165
+          - 3215
+          - 3275
+          - 3315
+          - 3335
+          - 3340
+          - 3415
+          - 3465
+          - 3513
+          - 3545
+          - 3565
+          - 3570
+          - 3645
+          - 3695
+          - 3938
+          - 4090
+          - 4110
+          - 4290
+          - 4365
+          - 4415
+          - 4469
+          - 4505
+          - 4525
+          - 4530
+          - 4605
+          - 4655
+          - 4709
+          - 4745
+          - 4765
+          - 4770
+          - 4845
+          - 4895
+          - 5336
+          - 5610
+          - 5630
+        ys:
+          - -140
+          - 38
+          - 7
+          - -9
+          - 10
+          - -17
+          - -38
+          - 24
+          - 7
+          - -9
+          - 10
+          - -17
+          - -38
+          - 24
+          - 7
+          - -9
+          - 37
+          - -23
+          - -140
+          - 38
+          - 7
+          - -9
+          - 10
+          - -17
+          - -38
+          - 24
+          - 7
+          - -9
+          - 10
+          - -17
+          - -38
+          - 24
+          - 7
+          - -9
+          - 37
+          - -23
+          - -140
+          - 38
+          - 7
+          - -9
+          - 10
+          - -17
+          - -38
+          - 24
+          - 7
+          - -9
+          - 10
+          - -17
+          - -38
+          - 24
+          - 7
+          - -9
+          - 58
+          - 71
+      - abbr: genc
+        xs:
+          - 1895
+          - 1995
+          - 2140
+          - 2155
+          - 2255
+          - 2360
+          - 2375
+          - 2475
+          - 2900
+          - 3095
+          - 3195
+          - 3330
+          - 3345
+          - 3445
+          - 3560
+          - 3575
+          - 3675
+          - 4105
+          - 4295
+          - 4395
+          - 4520
+          - 4535
+          - 4635
+          - 4760
+          - 4775
+          - 4875
+          - 5625
+        ys:
+          - -37
+          - -34
+          - -39
+          - -37
+          - -34
+          - -39
+          - -37
+          - -34
+          - -39
+          - -37
+          - -34
+          - -39
+          - -37
+          - -34
+          - -39
+          - -37
+          - -34
+          - -39
+          - -37
+          - -34
+          - -39
+          - -37
+          - -34
+          - -39
+          - -37
+          - -34
+          - -39
+      - abbr: dyn
+        xs:
+          - 1895
+          - 1950
+          - 2065
+          - 2135
+          - 2150
+          - 2155
+          - 2210
+          - 2303
+          - 2355
+          - 2370
+          - 2375
+          - 2430
+          - 2702
+          - 2895
+          - 2910
+          - 3095
+          - 3150
+          - 3260
+          - 3325
+          - 3340
+          - 3345
+          - 3400
+          - 3498
+          - 3555
+          - 3570
+          - 3575
+          - 3630
+          - 3905
+          - 4100
+          - 4115
+          - 4295
+          - 4350
+          - 4454
+          - 4515
+          - 4530
+          - 4535
+          - 4590
+          - 4694
+          - 4755
+          - 4770
+          - 4775
+          - 4830
+          - 5284
+          - 5620
+          - 5635
+        ys:
+          - -7
+          - 22
+          - 0
+          - -25
+          - -46
+          - -7
+          - 10
+          - 0
+          - -6
+          - -9
+          - -7
+          - 10
+          - 0
+          - -25
+          - -46
+          - -7
+          - 22
+          - 0
+          - -25
+          - -46
+          - -7
+          - 10
+          - 0
+          - -6
+          - -9
+          - -7
+          - 10
+          - 0
+          - -25
+          - -46
+          - -7
+          - 22
+          - 0
+          - -6
+          - -9
+          - -7
+          - 10
+          - 0
+          - -6
+          - -9
+          - -7
+          - 10
+          - 0
+          - -25
+          - -46
+      - abbr: brec
+        xs:
+          - 1600
+          - 6000
+        ys:
+          - -10
+          - -10
+wave_parts:
+  - name: backing.wav
+    track_no: 1
+    position: 0
+    relative_path: backing.wav
+    file_duration_ms: 8000
+    skip: 0
+    trim: 0
+    fadein: 0
+    fadeout: 0
+  - name: guide.wav
+    track_no: 2
+    position: 0
+    relative_path: guide.wav
+    file_duration_ms: 8000
+    skip: 0
+    trim: 0
+    fadein: 0
+    fadeout: 0
