@@ -40,6 +40,19 @@ def predict(model, session, x):
     return 69 + 12 * np.log2(hz.clip(1) / 440), score, step
 
 
+def analyze(model, session, samples, sr, rate):
+    x = resample_poly(samples, rate, sr)
+    pitch, confidence, step = predict(model, session, x)
+    times = np.arange(.016, len(x) / rate - .016, .01)
+    idx = np.minimum(np.rint(times / step).astype(int), len(pitch)-1)
+    sums = np.cumsum(np.r_[0., x.astype(float)**2])
+    left = np.rint((times - .016) * rate).astype(int)
+    width = round(.032 * rate)
+    rms = np.sqrt((sums[(left + width).clip(max=len(x))] - sums[left]) / width)
+    rows = np.column_stack((pitch[idx], confidence[idx], rms))
+    return rows
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("model", choices=["swift", "basic", "crepe"])
@@ -60,15 +73,7 @@ def main():
             if data.ndim != 1 or data.dtype != np.int16:
                 raise ValueError(key + " requires mono PCM16")
             start = perf_counter()
-            x = resample_poly(data.astype(np.float32) / 32768, rate, sr)
-            pitch, confidence, step = predict(args.model, session, x)
-            times = np.arange(.016, len(x) / rate - .016, .01)
-            idx = np.minimum(np.rint(times / step).astype(int), len(pitch)-1)
-            sums = np.cumsum(np.r_[0., x.astype(float)**2])
-            left = np.rint((times - .016) * rate).astype(int)
-            width = round(.032 * rate)
-            rms = np.sqrt((sums[(left + width).clip(max=len(x))] - sums[left]) / width)
-            rows = np.column_stack((pitch[idx], confidence[idx], rms))
+            rows = analyze(args.model, session, data.astype(np.float32) / 32768, sr, rate)
             elapsed = perf_counter() - start
             out.write(json.dumps([key, elapsed, rows.astype(float).round(5).tolist()],
                                  separators=(",", ":"), allow_nan=False) + "\n")

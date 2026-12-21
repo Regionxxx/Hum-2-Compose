@@ -2,7 +2,9 @@
 
 哼出一段旋律，把它编成一首能逐轨修改的曲子。
 
-**单声部本地实验版已可试用。** 下载项目，用桌面 Chrome 或 Edge 打开 [studio/index.html](studio/index.html)。页面内置合成示例，可录音、导入短句、纠正音符、切换伴奏并导出 WAV 和 MIDI。音频在浏览器内处理。
+**单声部本地实验版已可试用。** Windows 安装 Python 3.12 后双击 [start-studio.cmd](start-studio.cmd)，首次联网安装依赖和 SwiftF0，之后在本机运行双引擎。直接用桌面 Chrome 或 Edge 打开 [studio/index.html](studio/index.html) 可免安装使用 YIN。两种方式均支持录音、估速、节奏建议、编曲与 WAV / MIDI 导出。
+
+试试「加载节奏纠错示例」，依次听原声、A 和 B，再决定采用还是跳过。[双引擎与节拍实测](docs/12-dual-engine.md)
 
 [使用说明](studio/README.md) · [真人哼唱基线](docs/09-humtrans-evaluation.md) · [Agent 与独立编曲需求](docs/10-agent-arrangement.md) · [四种方案实测与时间对齐](docs/11-pitch-comparison.md)
 

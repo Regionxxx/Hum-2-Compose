@@ -131,17 +131,19 @@ const Pitch = (() => {
     return notes;
   }
   // Deterministic synthetic voiced phrase, never used as transcription output.
-  function demo(sr=44100){
+  function demo(sr=44100,uneven=false){
     const data=new Float32Array(sr*10);
     const pitches=[60,64,67,69,67,64,62,60,62,65,69,67,64,62,60];
     pitches.forEach((p,i)=>{
-      const duration=i===14?1.1:.525;
+      const duration=i===14?1.1:(uneven ? .46 : .525);
+      const delay=uneven?[0,.065,0,-.06,0][i%5]:0;
+      const start=Math.floor(sr*(.075+i*.625+delay));
       let phase=0;
       for(let j=0;j<duration*sr;j++){
         const t=j/sr;
         const hz=440*2**((p-69+.12*Math.sin(31*t)-.45*Math.exp(-42*t))/12);
         phase+=2*Math.PI*hz/sr;
-        data[Math.floor(sr*(.075+i*.625))+j]=.40*Math.min(1,t*22,(duration-t)*14)*
+        data[start+j]=.40*Math.min(1,t*22,(duration-t)*14)*
           (Math.sin(phase)+.32*Math.sin(2*phase)+.14*Math.sin(3*phase));
       }
     });

@@ -1,0 +1,66 @@
+{
+  "beat": {
+    "fixed96": 172,
+    "estimated": 769,
+    "correct": 548,
+    "clear": 634,
+    "clearCorrect": 496,
+    "withFallback": 513
+  },
+  "dual": {
+    "reference": 19955,
+    "detected": 19989,
+    "raw50": 603,
+    "absolute100": 1919,
+    "relative50": 3642,
+    "relative100": 5972,
+    "class100": 9549,
+    "onset100": 12751,
+    "unique": 747,
+    "accepted": 529,
+    "correct": 529,
+    "f1": {
+      "raw50": 3.019,
+      "absolute100": 9.608,
+      "relative50": 18.236,
+      "relative100": 29.902,
+      "class100": 47.812,
+      "onset100": 63.844
+    }
+  },
+  "preview": {
+    "reference": 19955,
+    "detected": 19989,
+    "raw50": 468,
+    "absolute100": 1920,
+    "relative50": 5129,
+    "relative100": 6132,
+    "class100": 9837,
+    "onset100": 13087,
+    "unique": 747,
+    "accepted": 529,
+    "correct": 529,
+    "f1": {
+      "raw50": 2.343,
+      "absolute100": 9.613,
+      "relative50": 25.681,
+      "relative100": 30.703,
+      "class100": 49.254,
+      "onset100": 65.527
+    }
+  },
+  "changedClips": 634,
+  "changedOnsets": 15194,
+  "improved": 110,
+  "worse": 100,
+  "equal": 559,
+  "pitchAdvice": {
+    "clips": 458,
+    "options": 1592,
+    "improved": 64,
+    "worse": 79,
+    "equal": 315,
+    "hits": 5953
+  },
+  "count": 769
+}

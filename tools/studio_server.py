@@ -1,0 +1,109 @@
+"""Serve only the studio and local SwiftF0 inference on IPv4 loopback."""
+import argparse
+from hashlib import sha256
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+import json
+from pathlib import Path
+from threading import Lock
+from urllib.request import urlopen
+import webbrowser
+
+import numpy as np
+import onnxruntime as ort
+from humtrans.infer import analyze
+
+ROOT = Path(__file__).resolve().parents[1]
+SPEC = json.loads((ROOT / 'tools/humtrans/models.json').read_text())['swift']
+FILES = {p.name: p for p in (ROOT / 'studio').iterdir()
+         if p.suffix in {'.js', '.html', '.css'} and not p.is_symlink()}
+TYPES = {'.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css'}
+LOCK = Lock()
+
+
+def load_model(path, download):
+    if not path.exists() and download:
+        with urlopen(SPEC['url'], timeout=45) as response:
+            data = response.read(2_000_000)
+        if sha256(data).hexdigest().upper() != SPEC['sha256']:
+            raise ValueError('Unexpected SwiftF0 download')
+        path.parent.mkdir(exist_ok=True, parents=True)
+        path.write_bytes(data)
+    model = path.read_bytes()
+    if sha256(model).hexdigest().upper() != SPEC['sha256']:
+        raise ValueError('SwiftF0 checksum mismatch')
+    options = ort.SessionOptions()
+    options.intra_op_num_threads = 2
+    options.inter_op_num_threads = 1
+    return ort.InferenceSession(model, options, providers=['CPUExecutionProvider'])
+
+
+class Studio(BaseHTTPRequestHandler):
+    def setup(self):
+        super().setup()
+        self.connection.settimeout(15)
+
+    def valid_host(self):
+        return self.headers.get('Host') == self.server.host
+
+    def reply(self, data, mime):
+        self.send_response(200)
+        self.send_header('Content-Type', mime + '; charset=utf-8')
+        self.send_header('Content-Length', str(len(data)))
+        self.send_header('Cache-Control', 'no-store')
+        self.send_header('X-Frame-Options', 'DENY')
+        self.end_headers()
+        self.wfile.write(data)
+
+    def do_GET(self):
+        path = FILES.get('index.html' if self.path == '/' else self.path[1:])
+        if not path or not self.valid_host():
+            return self.send_error(404)
+        data = path.read_bytes()
+        if path.name == 'index.html':
+            data = data.replace(b'<main>', b'<main data-swift="local">', 1)
+        self.reply(data, TYPES[path.suffix])
+
+    def do_POST(self):
+        if (not self.valid_host() or self.path != '/swift' or
+                self.headers.get('Origin') != 'http://' + self.server.host or
+                self.headers.get('Content-Type') != 'application/octet-stream'):
+            return self.send_error(403)
+        try:
+            size = int(self.headers.get('Content-Length', '0'))
+        except ValueError:
+            return self.send_error(400)
+        if size % 4 or not 4410 * 4 <= size <= 1323044 * 4:
+            return self.send_error(400)
+        data = self.rfile.read(size)
+        samples = np.frombuffer(data, dtype='<f4')
+        if len(data) != size or not np.isfinite(samples).all():
+            return self.send_error(400)
+        with LOCK:
+            rows = analyze('swift', self.server.model, samples, 44100, 16000)
+        output = json.dumps(rows.astype(float).round(5).tolist(), allow_nan=False)
+        self.reply(output.encode(), 'application/json')
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--model', type=Path, default=ROOT / 'models/swift.onnx')
+    parser.add_argument('--download', action='store_true', help='Download missing pinned weights')
+    parser.add_argument('--open', action='store_true', help='Open the default browser')
+    parser.add_argument('--port', type=int, default=8765)
+    args = parser.parse_args()
+    model = load_model(args.model, args.download)
+    with ThreadingHTTPServer(('127.0.0.1', args.port), Studio) as server:
+        server.host = '127.0.0.1:' + str(server.server_port)
+        server.model = model
+        url = 'http://' + server.host + '/'
+        print('Hum 2 Compose  ' + url + '  (Ctrl+C to stop)', flush=True)
+        if args.open:
+            webbrowser.open(url)
+        try:
+            server.serve_forever()
+        except KeyboardInterrupt:
+            pass
+
+
+if __name__ == '__main__':
+    main()

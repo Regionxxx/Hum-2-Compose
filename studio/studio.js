@@ -13,7 +13,7 @@ const report=msg=>{$('message').textContent=msg};
 
 function stop(reset=true){
   player.pause();mode='';
-  for(const id of ['previewPart','previewAll'])$(id).classList.remove('active');
+  for(const id of ['previewPart','previewAll','hearSource','hearA','hearB','clickTrack'])$(id).classList.remove('active');
   $('reference').textContent='▶ 听参考';
   playKeys.forEach(k=>$(k).classList.remove('active'));
   if(reset)cursor=0;
@@ -64,6 +64,10 @@ function draw(){
   for(let t=0;t<duration;t+=Math.max(1,Math.ceil(duration*49/width))){
     pen.fillStyle='#29544d';pen.fillRect(x(t),9,1,190);pen.fillStyle='#afd0c1';pen.fillText(t+'s',x(t),215);
   }
+  if(grid){
+    pen.fillStyle=grid.clear?'#58967d':'#426c63';
+    for(let t=grid.first;t<duration;t+=grid.step)if(t>=0)pen.fillRect(x(t),161,1,38);
+  }
   pen.fillStyle='#87b8a7';
   const span=Math.ceil(samples.length/width);
   for(let i=0;i<width;i++){
@@ -111,7 +115,7 @@ function preview(){
 }
 function choose(i){selected=i;cursor=notes[i].start;update();preview()}
 function invalidate(){
-  stop();locked=null;plan=null;stems=null;solo=-1;draft=null;changes=[];update();
+  stop();locked=null;plan=null;stems=null;solo=-1;draft=null;changes=[];review();update();
 }
 function edit(action){
   history.push({notes:copy(notes),selected});action(notes[selected]);
@@ -129,7 +133,7 @@ $('split').onclick=()=>edit(n=>{
 });
 $('undo').onclick=()=>{({notes,selected}=history.pop());invalidate()};
 $('confirm').onclick=()=>{
-  stop();locked=Object.freeze(copy(notes).map(Object.freeze));arrange();update();
+  stop();locked=Object.freeze(copy(notes).map(Object.freeze));arrange();review();update();
 };
 
 function mix(forExport=false){
@@ -267,15 +271,103 @@ $('wav').onclick=()=>{
 $('saveSource').onclick=()=>download(Music.wav([samples]),'hum-input.wav','audio/wav');
 $('midi').onclick=()=>download(Music.midi($('alignExport').checked?Music.fromFirstNote(plan):plan),'hum-'+style+'.mid','audio/midi');
 
+let grid=null, alternatives=[], originalYin=[], pending=null;
+function review(){
+  grid=Coach.beat(notes);
+  $('tempo').textContent=grid?grid.bpm+' BPM · '+(grid.clear?'节拍较清晰':'可能有倍速歧义'):'再哼几拍可估算速度';
+  $('clickTrack').disabled=$('useTempo').disabled=!grid;
+  alternatives=locked?[]:Coach.proposals(notes,originalYin,grid);
+  describe();
+}
+function describe(){
+  const next=alternatives[0];
+  $('compare').hidden=!next;
+  let msg=locked?'旋律已确认，纠错建议已收起。':'暂无更多建议。可以手动改音或确认旋律。';
+  if(next){
+    const i=next.index;
+    msg=next.kind==='timing'
+      ?'试试把整句靠近拍点。'+next.count+' 个起音偏移超过 10 毫秒，单次最多调整 90 毫秒。试听与采用均针对整句。'
+      :'第 '+(i+1)+' 个音（'+notes[i].start.toFixed(2)+' 秒）有另一种识别结果。试听 '+noteName(notes[i].pitch)+' 和 '+noteName(next.notes[i].pitch)+'，只改这一个音。';
+    $('hearSource').textContent=next.kind==='timing'?'▶ 原声':'▶ 原声片段';
+  }
+  $('advice').textContent=msg;
+}
+async function secondPass(result,pcm,example){
+  pending?.abort();
+  if(location.hostname!=='127.0.0.1'||location.protocol!=='http:'||!document.querySelector('main[data-swift="local"]')){
+    $('engine').textContent='YIN 单引擎 · 运行 start-studio.cmd 可开启双引擎';
+    return;
+  }
+  const request=pending=new AbortController();
+  const timer=setTimeout(()=>request.abort(),12000);
+  const initialNotes=notes;
+  $('engine').textContent='YIN 已完成 · 正在本机运行 SwiftF0…';
+  try{
+    const response=await fetch('/swift',{method:'POST',body:pcm,signal:request.signal,
+      headers:{'Content-Type':'application/octet-stream'}});
+    if(!response.ok)throw Error('SwiftF0');
+    const rows=await response.json();
+    if(request!==pending||analysis!==result)return;
+    if(locked||initialNotes!==notes||history.length||loading||mode||selected){
+      $('engine').textContent='正在编辑或试听 · 保留 YIN 版本';
+      return;
+    }
+    const fused=Coach.fuse(result,rows,Pitch);
+    if(fused===result.notes)throw Error('Empty');
+    analysis={...result,notes:fused};
+    notes=copy(fused);
+    $('engine').textContent='双引擎 · YIN + SwiftF0';
+    review();update();showMatch(example);
+  }catch{
+    if(request===pending&&analysis===result)$('engine').textContent='SwiftF0 不可用 · 已保留 YIN 结果';
+  }finally{clearTimeout(timer)}
+}
+$('useTempo').onclick=()=>{
+  if(!grid)return;
+  $('bpm').value=grid.bpm;arrange();
+  report('伴奏已设为 '+grid.bpm+' BPM，旋律时间保持不变。');
+};
+$('clickTrack').onclick=()=>{
+  if(!grid||mode==='clickTrack'){stop();return}
+  const data=samples.map(v=>v*.72);
+  for(let t=grid.first;t<duration;t+=grid.step){
+    const start=Math.round(t*Music.sr);
+    if(start<0)continue;
+    for(let j=0;j<1400&&start+j<data.length;j++)
+      data[start+j]+=.24*Math.sin(2*Math.PI*1200*j/Music.sr)*Math.exp(-j/260);
+  }
+  play([data],'clickTrack');
+};
+for(const id of ['hearSource','hearA','hearB'])$(id).onclick=()=>{
+  const next=alternatives[0];
+  if(!next||id===mode){stop();return}
+  const n=notes[next.index],whole=next.kind==='timing';
+  const a=whole?0:Math.max(0,n.start-.65), b=whole?duration:Math.min(duration,n.end+.65);
+  const seq=id==='hearB'?next.notes:notes;
+  const audio=id==='hearSource'?[samples]:Music.mix(Music.render(Music.arrange(seq,96,'solo'),duration),[1,0,0,0]);
+  play(audio.map(ch=>ch.subarray(Math.round(a*Music.sr),Math.round(b*Music.sr))),id);
+};
+$('skip').onclick=()=>{stop();alternatives.shift();describe()};
+$('adopt').onclick=()=>{
+  const next=alternatives[0];
+  if(!next||locked)return;
+  history.push({notes:copy(notes),selected});
+  notes=copy(next.notes);selected=next.index;
+  invalidate();
+  // Only propose the beat correction once per edit.
+  alternatives=alternatives.filter(n=>n.kind!=='timing');
+  describe();
+};
 function load(pcm,name,example=false){
   const result=Pitch.analyze(pcm,Music.sr);
   if(!result.notes.length)throw Error('没有找到稳定的单音。请靠近麦克风，清楚地哼几个长音。原片段已保留。');
-  stop();analysis=result;samples=pcm;duration=pcm.length/Music.sr;
+  stop();analysis=result;samples=pcm;duration=pcm.length/Music.sr;originalYin=result.notes;
   $('alignExport').checked=false;
   notes=copy(result.notes);selected=0;history=[];levels=[1,.85,.8,.7];muted=levels.map(()=>false);
   patterns=Arranger.preset(style);$('command').value='';
   $('seek').max=duration;$('name').textContent=name;report('');invalidate();
   showMatch(example);
+  secondPass(result,pcm,example);
 }
 function busy(value){
   loading=value;
@@ -363,4 +455,5 @@ $('probe').onclick=()=>{
     '\n平均起音误差 '+(r.onsetMs??'—')+' ms　平均时长误差 '+(r.durationMs??'—')+' ms';
 };
 $('demo').onclick=()=>load(Pitch.demo(),'示例 · 合成哼唱',true);
+$('timingDemo').onclick=()=>load(Pitch.demo(Music.sr,true),'示例 · 忽快忽慢的哼唱',true);
 $('demo').click();refresh();

@@ -30,6 +30,15 @@
 <div class="tools"><div class="row"><button id="prev" aria-label="上一个音符">‹</button><b id="note"></b><button id="next" aria-label="下一个音符">›</button></div><div class="row">
 <button id="down">− 半音</button><button id="up">+ 半音</button><button id="merge">合并后音</button><button id="split">平分</button><button id="remove">删除</button></div></div>
 <div class="caption"><span id="summary"></span><span>点击音符试听并选中 · 橙色为当前音符</span></div>
+<div id="coach">
+  <div class="head"><h2>旋律助手</h2><span id="engine" role="status"></span></div>
+  <div class="row"><b id="tempo"></b><button id="clickTrack">▶ 跟拍听</button><button id="useTempo">用于伴奏</button><button id="timingDemo">加载节奏纠错示例</button></div>
+  <p id="advice" aria-live="polite"></p>
+  <div class="row" id="compare" hidden>
+    <button id="hearSource">▶ 原声片段</button><button id="hearA">▶ A 当前</button><button id="hearB">▶ B 建议</button>
+    <button class="filled" id="adopt">采用 B</button><button id="skip">跳过</button>
+  </div>
+</div>
 </section>
 <section class="mix">
 <div class="head"><div><small>02　编曲</small><h2>给旋律加伴奏</h2></div>
@@ -57,5 +66,5 @@
 <footer>Hum 2 Compose　/　单声部实验版　·　刷新或换录音前请先导出，页面不保存录音。</footer>
 <audio id="player" hidden></audio>
 </main>
-<script src="pitch.js"></script><script src="music.js"></script><script src="benchmark.js"></script><script src="arranger.js"></script><script src="studio.js"></script>
+<script src="pitch.js"></script><script src="music.js"></script><script src="benchmark.js"></script><script src="arranger.js"></script><script src="coach.js"></script><script src="studio.js"></script>
 </html>

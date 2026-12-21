@@ -9,7 +9,7 @@ import zipfile
 from pathlib import Path
 
 
-def parse_midi(data):
+def parse_midi(data, with_bpm=False):
     if data[:4] != b'MThd':
         raise ValueError('Missing MIDI header')
     fmt, count, ppq = struct.unpack('>HHH', data[8:14])
@@ -71,7 +71,8 @@ def parse_midi(data):
     if len(tempo) != 1 or tempo[0][0] != 0 or not notes:
         raise ValueError('Expected constant tempo and nonempty label')
     scale = tempo[0][1] / 1e6 / ppq
-    return [dict(start=a*scale, end=b*scale, pitch=p) for a, b, p in sorted(notes)]
+    events = [dict(start=a*scale, end=b*scale, pitch=p) for a, b, p in sorted(notes)]
+    return (events, 60e6 / tempo[0][1]) if with_bpm else events
 
 
 def prepare(root, valid=False):
@@ -88,12 +89,13 @@ def prepare(root, valid=False):
         keys = [group[i] for i in range(3) for group in groups.values()]
     if len(keys) != (150 if valid else 769) or len(set(keys)) != len(keys):
         raise ValueError('Unexpected split')
-    scores = {}
+    scores, tempos = {}, {}
     with zipfile.ZipFile(root/'all_midi.zip') as archive:
         for key in keys:
             if not re.fullmatch(r'[FM]\d{2}_\d{4}_\d{4}_\d+(?:_[UD]+)?', key):
                 raise ValueError('Invalid key')
-            scores[key] = parse_midi(archive.read('midi_data/'+key+'.mid'))
+            scores[key], tempos[key] = parse_midi(archive.read('midi_data/'+key+'.mid'), True)
+    (root/('valid-bpm.json' if valid else 'bpm.json')).write_text(json.dumps(tempos), encoding='utf8')
     (root/('valid.json' if valid else 'scores.json')).write_text(json.dumps(scores), encoding='utf8')
     print(len(scores), 'scores,', sum(map(len, scores.values())), 'notes')
 

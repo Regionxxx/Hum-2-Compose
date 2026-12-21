@@ -34,3 +34,9 @@ output{font-variant-numeric:tabular-nums}.tools{border-top:1px solid #e3e8dd;pad
 #state{font-size:13px}
 [hidden]{display:none!important}
 #agent .goals{margin:12px 0 0}
+#coach{background:#eef4ef;border:1px solid #dce8de;border-radius:14px;padding:15px;margin-top:15px}
+#coach h2{font-size:16px}
+#engine{font-size:13px;color:#396655}
+#coach .row{margin-top:10px}
+#tempo{font-size:14px;margin-right:6px}
+#advice{margin-top:10px;color:#315b50}
