@@ -4,7 +4,9 @@
 
 **单声部本地实验版已可试用。** Windows 安装 Python 3.12 后双击 [start-studio.cmd](start-studio.cmd)，首次联网安装依赖和 SwiftF0，之后在本机运行双引擎。直接用桌面 Chrome 或 Edge 打开 [studio/index.html](studio/index.html) 可免安装使用 YIN。两种方式均支持录音、估速、节奏建议、编曲与 WAV / MIDI 导出。
 
-试试「加载节奏纠错示例」，依次听原声、A 和 B，再决定采用还是跳过。[双引擎与节拍实测](docs/12-dual-engine.md)
+点「开始哼唱」录下一段旋律，或点「体验示例」。转成音符后，点击钢琴、木吉他、小提琴、竹笛、萨克斯或合成器，直接听同一段旋律的不同音色。可切换简谱、五线谱和钢琴卷帘，直接导出独奏。添加伴奏是可选步骤。项目只在当前页面保留，刷新前请先导出。
+
+想对比节奏修正，可在项目内点「加载节奏纠错示例」，依次听原声、A 和 B。[双引擎与节拍实测](docs/12-dual-engine.md)
 
 [使用说明](studio/README.md) · [真人哼唱基线](docs/09-humtrans-evaluation.md) · [Agent 与独立编曲需求](docs/10-agent-arrangement.md) · [四种方案实测与时间对齐](docs/11-pitch-comparison.md)
 

@@ -51,6 +51,50 @@ const Music=(()=>{
     return {bpm,tracks,stop,chords};
   }
 
+  // Harmonic spectra, attack, decay, vibrato and General MIDI program per voice.
+  const voices=[
+    {name:'钢琴',en:'Piano',gm:0,attack:.005,decay:1.1,vib:0,partials:[1,.54,.23,.13,.07,.1,.06,.03]},
+    {name:'木吉他',en:'Acoustic Guitar',gm:24,attack:.003,decay:2.6,vib:0,partials:[.86,.63,.16,.09,.26,.19,.05,.09,.06]},
+    {name:'小提琴',en:'Violin',gm:40,attack:.074,decay:.13,vib:.006,partials:[.68,.53,.45,.24,.2,.17,.18,.16,.1,.09,.04,.07]},
+    {name:'竹笛',en:'Bamboo Flute',gm:77,attack:.038,decay:.23,vib:.004,partials:[1,.12,.17,.035,.02]},
+    {name:'萨克斯',en:'Saxophone',gm:65,attack:.026,decay:.19,vib:.003,partials:[.62,.72,.3,.4,.13,.09,.1,.03]},
+    {name:'合成器',en:'Synth Lead',gm:80,attack:.015,decay:.42,vib:.001,partials:[1,0,.34,0,.2,0,.14,0,.1]}
+  ];
+  const tables=new Map();
+  function table(id,limit){
+    const key=id+':'+limit;
+    if(tables.has(key))return tables.get(key);
+    const v=voices[id],data=new Float32Array(4096);
+    for(let j=0;j<data.length;j++){
+      for(let h=1;h<=limit;h++)
+        data[j]+=v.partials[h-1]*Math.sin(2*Math.PI*h*j/data.length+h*h*.17);
+    }
+    tables.set(key,data);
+    return data;
+  }
+  function leadTone(x,start,d,w,v,id){
+    const spec=voices[id],wave=table(id,Math.min(spec.partials.length,Math.floor(Math.PI*sr*.96/w)));
+    let phase=0,seed=37,prev=0;
+    const pluck=id<2;
+    for(let j=0;j<(d+.30)*sr&&start+j<x.length;j++){
+      const u=j/sr;
+      const attack=Math.min(1,u/Math.min(spec.attack,d*.45));
+      const envelope=attack*Math.exp(-spec.decay*u-Math.max(0,u-d)*(pluck?20:32));
+      phase+=w/sr*(1+spec.vib*Math.min(1,u*4)*Math.sin(35*u));
+      const p=phase*4096/(2*Math.PI);
+      let tone=wave[p&4095];
+      if(pluck){
+        const bright=Math.exp(-u*(id?7:3));
+        tone=tone*bright+(1-bright)*(.77*Math.sin(phase)+.28*Math.sin(2.002*phase));
+        tone+=.15*Math.sin(phase*(id?3.012:1.003));
+      }
+      if(id===5)tone=.8*tone+.22*wave[Math.floor(p*1.006)&4095]+.14*Math.sin(phase*2);
+      seed=(Math.imul(1664525,seed)+1013904223)>>>0;
+      prev=.74*prev+.26*(seed/2147483648-1);
+      tone+=prev*(id===3?.12:id===2?.05:.02)*(.5+2*Math.exp(-u*60));
+      x[start+j]+=.31*envelope*tone*v/100;
+    }
+  }
   function render(plan,duration){
     const len=Math.ceil(sr*(Math.max(duration,toSec(plan.stop,plan.bpm))+.32));
     return plan.tracks.map((events,k)=>{
@@ -58,6 +102,10 @@ const Music=(()=>{
       for(const {p,t,end,v} of events){
         const start=Math.round(sr*toSec(t,plan.bpm)),d=toSec(end-t,plan.bpm);
         const w=2*Math.PI*440*2**((p-69)/12);
+        if(k===0&&plan.voice!=null){
+          leadTone(x,start,d,w,v,plan.voice);
+          continue;
+        }
         let state=17+t,prev=0;
         for(let j=0;j<(d+.30)*sr && start+j<len;j++){
           const u=j/sr,a=w*u;
@@ -109,7 +157,7 @@ const Music=(()=>{
     return data;
   }
 
-  function midi({bpm,tracks,stop}){
+  function midi({bpm,tracks,stop,voice}){
     const chars=s=>Array.from(s,c=>c.charCodeAt(0));
     const vlq=n=>{const a=[n&127];while(n>>=7)a.unshift((n&127)|128);return a};
     const chunk=bytes=>[...chars('MTrk'),0,0,bytes.length>>8,bytes.length&255,...bytes];
@@ -119,7 +167,7 @@ const Music=(()=>{
     tracks.forEach((events,k)=>{
       if(!events.length)return;
       const ch=channels[k],eventsByTime=[],name=chars(names[k]);
-      const bytes=[0,255,3,name.length,...name,0,192+ch,[4,24,33,0][k]];
+      const bytes=[0,255,3,name.length,...name,0,192+ch,[voices[voice]?.gm??4,24,33,0][k]];
       for(const n of events)eventsByTime.push([n.t,144+ch,n.p,n.v],[n.end,128+ch,n.p,0]);
       let last=0;
       for(const [time,type,p,v] of eventsByTime.sort((a,b)=>a[0]-b[0]||a[1]-b[1])){
@@ -140,6 +188,6 @@ const Music=(()=>{
     const offset=Math.round(sr*toSec(plan.tracks[0][0].t,plan.bpm));
     return audio.map(channel=>channel.subarray(offset));
   }
-  return {arrange,render,mix,wav,midi,sr,fromFirstNote,trimMix};
+  return {arrange,render,mix,wav,midi,sr,fromFirstNote,trimMix,voices};
 })();
 if(typeof module!=="undefined")module.exports=Music;

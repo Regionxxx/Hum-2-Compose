@@ -2,35 +2,79 @@
 <html lang="zh-CN">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Hum 2 Compose · 哼唱工作台</title>
+<title>Hum 2 Compose · 哼唱创作</title>
 <link rel="stylesheet" href="studio.css">
 <main>
-<header><div class="brand"><svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#134d44"/><path d="M8 17v6m6-13v20m6-15v10m6-17v24m6-17v10" stroke="#d5ffad" stroke-width="3" stroke-linecap="round"/></svg>Hum 2 Compose</div><span class="local">●　仅在本机处理</span></header>
-<div class="intro"><div><h1>哼一段，听它成曲。</h1><p>录下清唱或导入音频，先核对旋律，再选伴奏。每段最长 30 秒。</p></div>
-<div class="row"><button id="record" class="filled"><span class="dot"></span>开始录音</button><button id="upload">导入音频</button><input id="file" type="file" hidden accept="audio/*,.wav,.mp3,.m4a,.webm"></div></div>
-<div id="message" role="status"></div>
-<section class="benchmark">
-<details id="bench">
-<summary>熟歌测试 <span>听参考，哼一遍，看看像哪首</span></summary>
-<div class="row">
-<select aria-label="参考旋律" id="song"></select>
-<button id="reference">▶ 听参考</button>
-<button id="probe">测试短间隙连唱</button>
+<div id="home">
+  <div class="aura"></div><canvas id="ribbon" aria-hidden="true"></canvas>
+  <nav id="rail">
+    <div class="logo" data-icon="wave"></div>
+    <button id="homeTop" data-icon="home" class="current">首页</button>
+    <button id="goCreate" data-icon="plus">创作</button>
+    <button id="goLibrary" data-icon="keys">音色库</button>
+    <button id="goRecent" data-icon="folder">项目</button>
+    <button id="help" data-icon="help">帮助</button>
+  </nav>
+  <header><strong>Hum <em>2</em> Compose</strong><span class="badge"><i></i> 本机处理</span></header>
+  <div class="landing">
+    <div class="hero">
+      <h1>哼出灵感，听见旋律</h1>
+      <p>哼唱转音符，随心切换乐器演奏</p>
+      <div class="composer">
+        <div class="row source">
+          <button id="upload" data-icon="upload">导入音频</button>
+          <button id="demo" data-icon="wave">体验示例</button>
+          <input id="file" type="file" hidden accept="audio/*,.wav,.mp3,.m4a,.webm">
+          <span id="capture" role="status"></span>
+        </div>
+        <input id="brief" aria-label="创作要求" maxlength="100" placeholder="想怎么演奏？试试「用小提琴演奏，显示五线谱」…">
+        <div class="row settings">
+          <label data-icon="keys"><select aria-label="初始乐器" id="startVoice"></select></label>
+          <label data-icon="score"><select aria-label="初始乐谱" id="startView"><option value="roll">钢琴卷帘</option><option value="numbers">简谱</option><option value="staff">五线谱</option></select></label>
+          <button id="record" class="filled" data-icon="mic"><span>开始哼唱</span></button>
+        </div>
+      </div>
+    </div>
+    <div class="library" id="library">
+      <div class="head"><h2 data-icon="disc">精选音色</h2><span id="audition">点击试听示例旋律</span></div>
+      <div class="cards" id="covers"></div>
+    </div>
+    <div id="recent">
+      <div class="head"><h2 data-icon="folder">我的项目</h2><span>当前会话 · 刷新前请导出</span></div>
+      <div id="projects" class="projectList"></div>
+    </div>
+  </div>
 </div>
-<p>听完整段后，点上方「开始录音」或「导入音频」。允许整体换调和变速。比对使用最初识别的音符，手动改音不影响结果。</p>
-<div id="matchResult" aria-live="polite"></div>
-<div id="probeResult" aria-live="polite" hidden></div>
-</details>
-</section>
-<section class="editor">
-<div class="head"><div><small>01　旋律</small><h2 id="name">示例 · 合成哼唱</h2></div>
-<div class="row"><button id="demo">加载示例</button><button id="saveSource">保存原声</button><button id="undo" disabled>撤销</button><button id="confirm" class="filled">确认旋律</button></div></div>
-<div class="plot"><canvas id="score" height="226" aria-label="旋律音高和录音波形"></canvas></div>
-<div class="lane"><div class="row"><button id="original">▶ 原声</button><button id="melody">▶ 旋律</button><button id="stop" aria-label="停止并回到开头">■ 停止</button></div><input id="seek" aria-label="播放位置" type="range" value="0" min="0" max="10" step=".01"><output id="clock"></output></div>
-<div class="tools"><div class="row"><button id="prev" aria-label="上一个音符">‹</button><b id="note"></b><button id="next" aria-label="下一个音符">›</button></div><div class="row">
-<button id="down">− 半音</button><button id="up">+ 半音</button><button id="merge">合并后音</button><button id="split">平分</button><button id="remove">删除</button></div></div>
-<div class="caption"><span id="summary"></span><span>点击音符试听并选中 · 橙色为当前音符</span></div>
-<div id="coach">
+<div id="work" hidden>
+  <aside id="sidebar">
+    <button id="return" data-icon="wave">Hum 2 Compose</button>
+    <button id="newProject" data-icon="plus">新建创作</button>
+    <small>本次会话</small><div id="historyList"></div>
+    <button id="backHome" data-icon="home">回到首页</button>
+  </aside>
+  <div id="conversation">
+    <div class="head"><h2 data-icon="spark">创作助手</h2><small>本地指令</small></div>
+    <div id="transcript" aria-live="polite"></div>
+    <div class="row quick"><button>换成小提琴</button><button>切换到简谱</button><button>加点伴奏</button></div>
+    <form id="chat"><textarea aria-label="给助手发消息" maxlength="160" placeholder="换乐器、切换乐谱或加伴奏…" rows="2"></textarea><button class="filled" aria-label="发送" data-icon="send"></button></form>
+  </div>
+  <div id="workspace">
+    <div class="head top"><button id="mobileBack" data-icon="home" aria-label="首页"></button><h2 id="name"></h2>
+      <div class="row"><button id="mobileChat" data-icon="spark">助手</button><button id="saveSource">保存原声</button><button id="soloMidi">MIDI</button><button id="soloWav" class="filled" data-icon="download">导出独奏</button></div>
+    </div>
+    <section class="editor">
+      <div class="head"><h2>旋律</h2>
+        <div class="tabs"><button data-view="numbers">简谱</button><button data-view="staff">五线谱</button><button data-view="roll">钢琴卷帘</button></div>
+      </div>
+      <div class="plot"><canvas id="score" height="226" aria-label="乐谱，点击选择音符，卷帘支持拖动"></canvas></div>
+      <div class="lane"><button id="original">原声</button><button id="melody" data-icon="play">播放</button><button id="stop" data-icon="stop" aria-label="停止"></button><input id="seek" aria-label="播放位置" type="range" value="0" min="0" max="10" step=".01"><output id="clock"></output></div>
+      <div class="tools"><div class="row"><button id="prev" aria-label="上一个音符">‹</button><b id="note"></b><button id="next" aria-label="下一个音符">›</button></div><div class="row">
+<button id="down">− 半音</button><button id="up">+ 半音</button><button id="merge">合并后音</button><button id="split">平分</button><button id="undo" disabled>撤销</button><button id="remove">删除</button></div></div>
+
+      <div class="caption"><span id="summary"></span><span id="scoreHint"></span></div>
+    </section>
+    <section id="palette"><div class="head"><h2>乐器</h2><span id="playingVoice">点击切换音色</span></div><div class="cards" id="voices"></div></section>
+    <div id="coach">
   <div class="head"><h2>旋律助手</h2><span id="engine" role="status"></span></div>
   <div class="row"><b id="tempo"></b><button id="clickTrack">▶ 跟拍听</button><button id="useTempo">用于伴奏</button><button id="timingDemo">加载节奏纠错示例</button></div>
   <p id="advice" aria-live="polite"></p>
@@ -39,8 +83,10 @@
     <button class="filled" id="adopt">采用 B</button><button id="skip">跳过</button>
   </div>
 </div>
-</section>
-<section class="mix">
+
+    <details id="accompany"><summary>添加伴奏与分轨混音</summary>
+    <div class="row"><button id="confirm" class="filled">确认旋律并加伴奏</button></div>
+    <section class="mix">
 <div class="head"><div><small>02　编曲</small><h2>给旋律加伴奏</h2></div>
 <div class="row"><label>速度 <input id="bpm" type="number" min="50" max="180" value="96"> BPM</label><button id="flow" aria-pressed="true">轻柔分解</button><button id="beat" aria-pressed="false">律动鼓组</button></div></div>
 <p id="hint">确认旋律后可试听和导出。速度只影响伴奏，保留哼唱的原始时间。</p>
@@ -63,8 +109,27 @@
 <label><input type="checkbox" id="alignExport" disabled> 导出时从首音开始，所有声部一起对齐</label>
 <div class="head"><button id="full" class="filled" disabled>▶ 听编曲</button><div class="row"><button id="wav" disabled>导出混音 WAV</button><button id="midi" disabled>导出多轨 MIDI</button></div></div>
 </section>
-<footer>Hum 2 Compose　/　单声部实验版　·　刷新或换录音前请先导出，页面不保存录音。</footer>
+</details>
+    <section class="benchmark">
+<details id="bench">
+<summary>熟歌测试 <span>听参考，哼一遍，看看像哪首</span></summary>
+<div class="row">
+<select aria-label="参考旋律" id="song"></select>
+<button id="reference">▶ 听参考</button>
+<button id="probe">测试短间隙连唱</button>
+</div>
+<p>听完整段后，点上方「开始录音」或「导入音频」。允许整体换调和变速。比对使用最初识别的音符，手动改音不影响结果。</p>
+<div id="matchResult" aria-live="polite"></div>
+<div id="probeResult" aria-live="polite" hidden></div>
+</details>
+</section>
+
+    <footer>音频仅在本机处理 · 项目只保留在当前页面，刷新前请导出</footer>
+  </div>
+</div>
+<div id="message" role="status"></div>
+<dialog id="guide"><h2>从哼唱到演奏</h2><p>点击「开始哼唱」，允许使用麦克风，哼一段单声部旋律后点结束。也可以导入 30 秒以内的录音，或先体验示例。</p><p>进入项目后点击任意乐器即可试听，播放中可以随时换音色。切换乐谱不会改变旋律。主旋律可直接导出为 WAV 或 MIDI。</p><p>所有音色均为本地合成。刷新或关闭页面会清空项目，请记得导出。</p><button class="filled" id="gotIt">知道了</button></dialog>
 <audio id="player" hidden></audio>
 </main>
-<script src="pitch.js"></script><script src="music.js"></script><script src="benchmark.js"></script><script src="arranger.js"></script><script src="coach.js"></script><script src="studio.js"></script>
+<script src="pitch.js"></script><script src="music.js"></script><script src="benchmark.js"></script><script src="arranger.js"></script><script src="coach.js"></script><script src="notation.js"></script><script src="studio.js"></script><script src="workspace.js"></script>
 </html>

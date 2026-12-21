@@ -15,8 +15,8 @@ from humtrans.infer import analyze
 ROOT = Path(__file__).resolve().parents[1]
 SPEC = json.loads((ROOT / 'tools/humtrans/models.json').read_text())['swift']
 FILES = {p.name: p for p in (ROOT / 'studio').iterdir()
-         if p.suffix in {'.js', '.html', '.css'} and not p.is_symlink()}
-TYPES = {'.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css'}
+         if p.suffix in {'.js', '.html', '.css', '.png'} and not p.is_symlink()}
+TYPES = {'.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png'}
 LOCK = Lock()
 
 
