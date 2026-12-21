@@ -10,6 +10,12 @@
 4. 独听和静音可用来寻找乐器。松开音量滑块应用调整。导出 WAV 包含音量、静音与尾音，独听不改变导出。多轨 MIDI 保留所有声部。两种成品的主旋律均由乐器演奏。
 5. 「保存原声」导出当前输入的单声道 44.1 kHz PCM WAV。页面只在内存保留当前片段，切换素材、刷新或关闭前请先导出。麦克风被禁用时可以使用文件导入。
 
+## 编曲助手
+
+确认旋律后点击「根据旋律推荐」「突出主旋律」或「增加律动」。也可以输入“吉他改成扫弦”“贝斯走动”“鼓组轻拍”，或者直接选择奏法。一次替换一件乐器。先听新声部与新合奏，再采用或取消。采用前导出仍使用原版。采用后可接着修改另一轨，也可以撤销编曲。
+
+当前支持本地规则和有限句式。需要无声但保留 MIDI 时用静音；需要移除音符时选休止。更换整体风格会重置三件乐器的奏法。[查看各声部与后续合奏需求](../docs/10-agent-arrangement.md)。
+
 ## 当前验证范围
 
 - `pitch.js` 把音频降采样到 8 kHz，以 10 毫秒为步长计算 YIN 差分候选，再用中值平滑、音高变化和停顿切分音符。稳定音约需 80 毫秒。低沉音、快速滑音、弱起、无停顿重复音和伴奏串入可能导致误判。
@@ -29,4 +35,4 @@
 
 ## 回归检查
 
-仓库根目录运行 `node --test tests/studio.test.cjs tests/benchmark.test.cjs`。使用 Node.js 24 验证，无需安装 npm 包。另用 `python -m unittest discover -s tests -v` 检查文档与样例。
+仓库根目录运行 `node --test tests/studio.test.cjs tests/benchmark.test.cjs tests/arranger.test.cjs`。使用 Node.js 24 验证，无需安装 npm 包。另用 `python -m unittest discover -s tests -v` 检查文档与样例。[查看真人哼唱评测](../docs/09-humtrans-evaluation.md)。

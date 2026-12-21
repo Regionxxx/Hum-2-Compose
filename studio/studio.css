@@ -22,3 +22,15 @@ output{font-variant-numeric:tabular-nums}.tools{border-top:1px solid #e3e8dd;pad
 .benchmark select{font:inherit;color:inherit;border:1px solid #d3ded6;border-radius:10px;padding:9px;background:white}
 .benchmark #matchResult,.benchmark #probeResult{margin-top:12px;padding:12px 15px;background:#edf4e5;border-radius:10px;white-space:pre-line;overflow-wrap:anywhere}
 .benchmark #probeResult{background:#f3f1e9}
+#agent{background:#edf4e8;border-radius:14px;padding:16px;margin-bottom:18px}
+#agent h2{font-size:16px}
+#agent p{margin:10px 0;color:#2c5146}
+#request{margin:14px 0}
+#command{min-width:0;flex:1;border-radius:10px;padding:10px;border:1px solid #bdcfc4}
+#patterns{display:flex;gap:10px;flex-wrap:wrap}
+#patterns label{display:grid;gap:4px;flex:1;font-weight:600}
+#patterns select{font:inherit;font-weight:400;border:1px solid #c8d8ce;background:white;border-radius:9px;color:inherit;padding:8px}
+#draftButtons{margin-bottom:10px}
+#state{font-size:13px}
+[hidden]{display:none!important}
+#agent .goals{margin:12px 0 0}

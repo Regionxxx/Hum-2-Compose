@@ -18,6 +18,8 @@
 | [06 · 二轮补充评审](06-m0-contracts.md) | 混音与撤销怎样定义？新增范围如何排先后？样例核对与验证口径还要补什么？ | 评审补充稿 |
 | [07 · GitHub 开源方案选型与前提检查](07-open-source-evaluation.md) | 哪些项目值得复用？实测换风格会改动已确认的音高吗？ | 调研与模块试验 |
 | [08 · 按原旋律唱中文新词](08-lyrics-and-voicebanks.md) | 如何区分分轨、填词、歌声合成与换音色？哪类训练好的音库适合先试？ | 绮萱短句试唱已完成，整曲流程待验证 |
+| [09 · 真人哼唱评测](09-humtrans-evaluation.md) | 认出曲目后，转写音符也正确吗？ | 已完成 HumTrans 测试集评测 |
+| [10 · Agent 辅助编曲与合奏](10-agent-arrangement.md) | 怎样分别改乐器、叠加哼唱、拼接乐段？ | 乐器声部原型可用，后两项为需求 |
 | [试听样例说明](examples/arrangement-ab/README.md) | 两版改了什么？每件乐器听起来怎样？ | 人工设计的演示素材 |
 
 [查看 Hum to Song 编曲试验与 MIDI 对照文件](examples/hum-to-song/README.md)。

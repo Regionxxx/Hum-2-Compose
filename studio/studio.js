@@ -4,6 +4,7 @@ const player=$('player'),canvas=$('score'),pen=canvas.getContext('2d');
 const labels=['电钢琴','吉他','电贝斯','鼓组'];
 const sliders=[], playKeys=['original','melody','full'];
 let samples, analysis, notes=[], locked=null, selected=0, duration=0, style='flow';
+let patterns=Arranger.preset(style), draft=null, changes=[];
 let plan, stems, history=[], levels=[1,.85,.8,.7], muted=[false,false,false,false],solo=-1;
 let rectangles=[], mode='', url='', cursor=0, recorder, timer, loading=false;
 const noteName=n=>['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'][n%12]+(Math.floor(n/12)-1);
@@ -12,6 +13,7 @@ const report=msg=>{$('message').textContent=msg};
 
 function stop(reset=true){
   player.pause();mode='';
+  for(const id of ['previewPart','previewAll'])$(id).classList.remove('active');
   $('reference').textContent='▶ 听参考';
   playKeys.forEach(k=>$(k).classList.remove('active'));
   if(reset)cursor=0;
@@ -99,6 +101,7 @@ function update(){
   $('confirm').textContent=locked?'已确认旋律':'确认旋律';$('confirm').disabled=!!locked;
   for(const id of ['wav','midi','full'])$(id).disabled=!locked;
   $('mixer').hidden=!locked;
+  $('agent').hidden=!locked;
   $('hint').textContent=locked?'独听只影响试听。WAV 保留音量和静音，MIDI 保留所有声部。':'确认旋律后可试听和导出。速度只影响伴奏，保留哼唱的原始时间。';
   draw();
 }
@@ -108,7 +111,7 @@ function preview(){
 }
 function choose(i){selected=i;cursor=notes[i].start;update();preview()}
 function invalidate(){
-  stop();locked=null;plan=null;stems=null;solo=-1;update();
+  stop();locked=null;plan=null;stems=null;solo=-1;draft=null;changes=[];update();
 }
 function edit(action){
   history.push({notes:copy(notes),selected});action(notes[selected]);
@@ -150,6 +153,7 @@ function mixControls(){
 }
 function remix(){
   mixControls();
+  if(mode==='previewPart'||mode==='previewAll')stop();
   if(mode==='full')play(mix(),'full',Math.min(duration,player.currentTime));
 }
 labels.forEach((label,i)=>{
@@ -168,10 +172,89 @@ function arrange(){
   stop();solo=-1;
   const bpm=Math.max(50,Math.min(180,Math.round(+$('bpm').value||96)));
   $('bpm').value=bpm;
-  plan=Music.arrange(locked,bpm,style);
+  plan=Music.arrange(locked,bpm,style,patterns);
   stems=Music.render(plan,duration);mixControls();
+  clearProposal();
 }
-for(const id of ['flow','beat'])$(id).onclick=()=>{style=id;arrange()};
+for(const id of ['flow','beat'])$(id).onclick=()=>{
+  if(locked)rememberArrangement();
+  style=id;patterns=Arranger.preset(id);arrange();
+};
+
+// A proposal previews an isolated replacement. Only explicit acceptance
+// updates the event plan used for both playback and MIDI/WAV export.
+const selectors=Arranger.parts.map((part,index)=>{
+  const label=document.createElement('label');
+  label.textContent=part.name;
+  const select=document.createElement('select');
+  for(const [key,title] of Object.entries(part.options))select.add(new Option(title,key));
+  select.onchange=()=>{
+    $('command').value='';
+    suggest(()=>Arranger.propose(patterns,index,select.value));
+  };
+  label.append(select);$('patterns').append(label);
+  return select;
+});
+function clearProposal(message='选择一种奏法或输入指令，先试听，再决定是否采用。'){
+  draft=null;
+  selectors.forEach((select,i)=>select.value=patterns[i]);
+  $('draftButtons').hidden=true;
+  $('back').disabled=changes.length===0;
+  $('suggestion').textContent=message;
+  $('state').textContent='当前合奏 · '+patterns.map((key,i)=>Arranger.parts[i].options[key]).join(' / ');
+  for(const id of ['flow','beat'])$(id).setAttribute('aria-pressed',patterns.join()===Arranger.preset(id).join());
+}
+function suggest(make){
+  if(!locked)return;
+  stop();
+  try{
+    const proposal=make();
+    const candidate=Music.arrange(locked,plan.bpm,style,proposal.next);
+    const i=proposal.track+1;
+    const tracks=plan.tracks.slice();
+    tracks[i]=candidate.tracks[i];
+    const audio=stems.slice();
+    audio[i]=Music.render({...plan,tracks:tracks.map((t,k)=>i===k?t:[])},duration)[i];
+    draft={...proposal,base:plan,plan:{...plan,tracks},audio};
+    selectors.forEach((select,k)=>select.value=draft.next[k]);
+    $('draftButtons').hidden=false;
+    $('previewPart').disabled=!tracks[i].length;
+    $('suggestion').textContent=proposal.summary+' 未采用前，导出仍使用当前合奏。'+
+      (muted[i]||levels[i]===0?' 该声部当前静音或音量为零。':'');
+  }catch(e){clearProposal(e.message)}
+}
+$('request').onsubmit=e=>{
+  e.preventDefault();
+  const goal={'突出主旋律':'space','增加律动':'lift','根据旋律推荐':'auto'}[$('command').value.trim()];
+  suggest(()=>typeof goal==='string'?Arranger.recommend(patterns,locked,goal):Arranger.interpret(patterns,$('command').value));
+};
+for(const goal of ['auto','space','lift'])$(goal).onclick=()=>{
+  $('command').value='';
+  suggest(()=>Arranger.recommend(patterns,locked,goal));
+};
+$('previewPart').onclick=()=>{
+  if(!draft)return;
+  play(Music.mix(draft.audio,[1,1,1,1],draft.track+1),'previewPart',Math.max(0,locked[0].start-.1));
+};
+$('previewAll').onclick=()=>{
+  if(!draft)return;
+  play(Music.mix(draft.audio,levels.map((v,i)=>muted[i]?0:v)),'previewAll',Math.max(0,locked[0].start-.1));
+};
+function rememberArrangement(){
+  changes.push({style,patterns:patterns.slice()});
+  if(changes.length>30)changes.shift();
+}
+$('accept').onclick=()=>{
+  if(!draft||draft.base!==plan)return;
+  stop();rememberArrangement();solo=-1;
+  patterns=draft.next;plan=draft.plan;stems=draft.audio;
+  mixControls();clearProposal('已采用。可以试听合奏或继续调整下一件乐器。');
+};
+$('cancel').onclick=()=>{stop();clearProposal('已取消，当前合奏未改动。')};
+$('back').onclick=()=>{
+  if(!changes.length)return;
+  ({style,patterns}=changes.pop());arrange();
+};
 $('bpm').onchange=()=>{$('bpm').value=Math.max(50,Math.min(180,Math.round(+$('bpm').value||96)));arrange()};
 function download(bytes,filename,type){
   const a=document.createElement('a');a.download=filename;
@@ -186,6 +269,7 @@ function load(pcm,name,example=false){
   if(!result.notes.length)throw Error('没有找到稳定的单音。请靠近麦克风，清楚地哼几个长音。原片段已保留。');
   stop();analysis=result;samples=pcm;duration=pcm.length/Music.sr;
   notes=copy(result.notes);selected=0;history=[];levels=[1,.85,.8,.7];muted=levels.map(()=>false);
+  patterns=Arranger.preset(style);$('command').value='';
   $('seek').max=duration;$('name').textContent=name;report('');invalidate();
   showMatch(example);
 }

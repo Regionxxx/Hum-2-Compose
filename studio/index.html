@@ -35,11 +35,26 @@
 <div class="head"><div><small>02　编曲</small><h2>给旋律加伴奏</h2></div>
 <div class="row"><label>速度 <input id="bpm" type="number" min="50" max="180" value="96"> BPM</label><button id="flow" aria-pressed="true">轻柔分解</button><button id="beat" aria-pressed="false">律动鼓组</button></div></div>
 <p id="hint">确认旋律后可试听和导出。速度只影响伴奏，保留哼唱的原始时间。</p>
+<div id="agent" hidden>
+  <div class="head"><h2>编曲助手</h2><small>本机规则 · 一次调整一件乐器</small></div>
+  <div class="row goals"><button id="auto">根据旋律推荐</button><button id="space">突出主旋律</button><button id="lift">增加律动</button></div>
+  <form class="row" id="request">
+    <input id="command" maxlength="80" autocomplete="off" aria-label="编曲指令" placeholder="试试「吉他换成扫弦」或「鼓组轻拍」">
+    <button>生成建议</button>
+  </form>
+  <div id="patterns"></div>
+  <p id="suggestion" role="status"></p>
+  <div class="row" id="draftButtons" hidden>
+    <button id="previewPart">▶ 听新声部</button><button id="previewAll">▶ 听新合奏</button>
+    <button id="accept" class="filled">采用修改</button><button id="cancel">取消</button>
+  </div>
+  <div class="head"><span id="state"></span><button id="back" disabled>撤销编曲</button></div>
+</div>
 <div id="mixer" hidden></div>
 <div class="head"><button id="full" class="filled" disabled>▶ 听编曲</button><div class="row"><button id="wav" disabled>导出混音 WAV</button><button id="midi" disabled>导出多轨 MIDI</button></div></div>
 </section>
 <footer>Hum 2 Compose　/　单声部实验版　·　刷新或换录音前请先导出，页面不保存录音。</footer>
 <audio id="player" hidden></audio>
 </main>
-<script src="pitch.js"></script><script src="music.js"></script><script src="benchmark.js"></script><script src="studio.js"></script>
+<script src="pitch.js"></script><script src="music.js"></script><script src="benchmark.js"></script><script src="arranger.js"></script><script src="studio.js"></script>
 </html>

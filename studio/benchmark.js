@@ -88,9 +88,9 @@ const Benchmark = (() => {
   }
 
   // Separate query-by-humming baseline: compare pitch sequences in any global key.
-  function match(found){
+  function match(found,catalog=songs){
     const pitches=found.map(n=>n.pitch);
-    const ranked=songs.map(song=>{
+    const ranked=catalog.map(song=>{
       const a=song.pitches;
       let best=Infinity,shift=0;
       for(let k=-24;k<=24;k++){
@@ -105,7 +105,7 @@ const Benchmark = (() => {
       }
       return {id:song.id,title:song.title,score:1-best/Math.max(a.length,pitches.length),shift};
     }).sort((x,y)=>y.score-x.score);
-    const accepted=ranked[0].score>=.7 && ranked[0].score-ranked[1].score>=.1;
+    const accepted=ranked.length>0 && ranked[0].score>=.7 && ranked[0].score-(ranked[1]?.score??0)>=.1;
     return {id:accepted?ranked[0].id:null,ranked};
   }
   return {songs,cases,score,synth,measure,match};

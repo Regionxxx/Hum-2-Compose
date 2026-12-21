@@ -4,7 +4,7 @@ const Music=(()=>{
   const tick=(sec,bpm)=>Math.round(sec*bpm*ppq/60);
   const toSec=(ticks,bpm)=>ticks*60/(ppq*bpm);
 
-  function arrange(notes,bpm,style){
+  function arrange(notes,bpm,style,patterns){
     if(!notes.length || bpm<50 || bpm>180 || !Number.isFinite(bpm)) throw Error('请检查音符和速度');
     const lead=notes.map(n=>({p:n.pitch,t:tick(n.start,bpm),end:tick(n.end,bpm),v:87}));
     const tracks=[lead,[],[],[]];
@@ -12,6 +12,7 @@ const Music=(()=>{
     const first=lead[0].t;
     const chords=[];
     if(style==='solo')return {bpm,tracks,stop,chords};
+    const [guitar,bass,drums]=patterns??(style==='flow'?['arp','hold','off']:['strum','walk','groove']);
     const add=(k,t,len,p,v)=>{if(t<stop)tracks[k].push({t,end:Math.min(stop,t+len),p,v})};
     // Select a major/minor triad for each pair of beats by note overlap.
     let prev=-1;
@@ -31,12 +32,18 @@ const Music=(()=>{
       prev=root;
       chords.push({root,third,t});
       const low=33+(root+3)%12, shape=[low+12,low+12+third,low+19,low+24];
-      if(style==='flow'){
+      if(guitar==='arp'){
         shape.forEach((p,i)=>add(1,t+i*240,425,p,70-i*4));
-        add(2,t,870,low,76);
-      }else{
+      }else if(guitar==='strum'){
         for(const offset of [0,360,720])shape.slice(0,3).forEach((p,i)=>add(1,t+offset+i*8,160,p,offset?55:69));
+      }
+      if(bass==='hold')add(2,t,870,low,76);
+      else if(bass==='walk'){
         add(2,t,410,low,84);add(2,t+600,235,low+7,61);
+      }
+      if(drums==='pulse'){
+        add(3,t,125,36,62);add(3,t+480,75,42,50);
+      }else if(drums==='groove'){
         add(3,t,145,36,98);add(3,t+480,120,38,72);
         for(let i=0;i<4;i++)add(3,t+240*i,68,42,i%2?39:56);
       }
