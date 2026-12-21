@@ -20,6 +20,7 @@
 | [08 · 按原旋律唱中文新词](08-lyrics-and-voicebanks.md) | 如何区分分轨、填词、歌声合成与换音色？哪类训练好的音库适合先试？ | 绮萱短句试唱已完成，整曲流程待验证 |
 | [09 · 真人哼唱评测](09-humtrans-evaluation.md) | 认出曲目后，转写音符也正确吗？ | 已完成 HumTrans 测试集评测 |
 | [10 · Agent 辅助编曲与合奏](10-agent-arrangement.md) | 怎样分别改乐器、叠加哼唱、拼接乐段？ | 乐器声部原型可用，后两项为需求 |
+| [11 · 时间对齐与音高识别](11-pitch-comparison.md) | 三个开源模型和浏览器算法相比，逐音还原和熟歌识别各有什么差别？ | 769 段配对评测 |
 | [试听样例说明](examples/arrangement-ab/README.md) | 两版改了什么？每件乐器听起来怎样？ | 人工设计的演示素材 |
 
 [查看 Hum to Song 编曲试验与 MIDI 对照文件](examples/hum-to-song/README.md)。

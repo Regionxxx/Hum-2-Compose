@@ -99,7 +99,7 @@ function update(){
   $('undo').disabled=!history.length;
   $('summary').textContent=analysis.notes.length+' 个识别音符 · '+(locked?'已确认 '+notes.length+' 个':'当前 '+notes.length+' 个')+' · '+n.start.toFixed(2)+'–'+n.end.toFixed(2)+' 秒';
   $('confirm').textContent=locked?'已确认旋律':'确认旋律';$('confirm').disabled=!!locked;
-  for(const id of ['wav','midi','full'])$(id).disabled=!locked;
+  for(const id of ['wav','midi','full','alignExport'])$(id).disabled=!locked;
   $('mixer').hidden=!locked;
   $('agent').hidden=!locked;
   $('hint').textContent=locked?'独听只影响试听。WAV 保留音量和静音，MIDI 保留所有声部。':'确认旋律后可试听和导出。速度只影响伴奏，保留哼唱的原始时间。';
@@ -260,14 +260,18 @@ function download(bytes,filename,type){
   const a=document.createElement('a');a.download=filename;
   a.href=URL.createObjectURL(new Blob([bytes],{type}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
 }
-$('wav').onclick=()=>download(Music.wav(mix(true)),'hum-'+style+'.wav','audio/wav');
+$('wav').onclick=()=>{
+  const audio=mix(true);
+  download(Music.wav($('alignExport').checked?Music.trimMix(plan,audio):audio),'hum-'+style+'.wav','audio/wav');
+};
 $('saveSource').onclick=()=>download(Music.wav([samples]),'hum-input.wav','audio/wav');
-$('midi').onclick=()=>download(Music.midi(plan),'hum-'+style+'.mid','audio/midi');
+$('midi').onclick=()=>download(Music.midi($('alignExport').checked?Music.fromFirstNote(plan):plan),'hum-'+style+'.mid','audio/midi');
 
 function load(pcm,name,example=false){
   const result=Pitch.analyze(pcm,Music.sr);
   if(!result.notes.length)throw Error('没有找到稳定的单音。请靠近麦克风，清楚地哼几个长音。原片段已保留。');
   stop();analysis=result;samples=pcm;duration=pcm.length/Music.sr;
+  $('alignExport').checked=false;
   notes=copy(result.notes);selected=0;history=[];levels=[1,.85,.8,.7];muted=levels.map(()=>false);
   patterns=Arranger.preset(style);$('command').value='';
   $('seek').max=duration;$('name').textContent=name;report('');invalidate();

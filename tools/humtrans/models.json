@@ -1,0 +1,14 @@
+{
+  "swift": {
+    "url": "https://raw.githubusercontent.com/lars76/swift-f0/9495fd31a532c28aa799fb24b93df77dd8bd7d31/swift_f0/model.onnx",
+    "sha256": "6385E8C2EBC3872E82C9FF5946228DE44CD3BE77A750EA53698B7DBFE94B0A22"
+  },
+  "basic": {
+    "url": "https://raw.githubusercontent.com/spotify/basic-pitch/fa5997af0a8210982619003269994a1be25eddf3/basic_pitch/saved_models/icassp_2022/nmp.onnx",
+    "sha256": "2C3C1D144BFA61AD236E92E169C13535C880469A12A047D4E73451F2C059A0EC"
+  },
+  "crepe": {
+    "url": "https://github.com/yqzhishen/onnxcrepe/releases/download/v1.1.0/tiny.onnx",
+    "sha256": "91FC2A0FD10F965DBF7775995DAF50E99273CAEDD7EFD00001F23BE649DA1BC3"
+  }
+}

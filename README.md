@@ -4,7 +4,7 @@
 
 **单声部本地实验版已可试用。** 下载项目，用桌面 Chrome 或 Edge 打开 [studio/index.html](studio/index.html)。页面内置合成示例，可录音、导入短句、纠正音符、切换伴奏并导出 WAV 和 MIDI。音频在浏览器内处理。
 
-[使用说明](studio/README.md) · [769 段真人哼唱评测](docs/09-humtrans-evaluation.md) · [Agent 与独立编曲需求](docs/10-agent-arrangement.md)
+[使用说明](studio/README.md) · [真人哼唱基线](docs/09-humtrans-evaluation.md) · [Agent 与独立编曲需求](docs/10-agent-arrangement.md) · [四种方案实测与时间对齐](docs/11-pitch-comparison.md)
 
 确认旋律后，在编曲助手里试试“吉他换成扫弦”。可以单听新声部、预听合奏，满意后再采用。当前使用本地规则，支持三种伴奏乐器分别改编。建议先用 5 到 10 秒的无伴奏短句。
 

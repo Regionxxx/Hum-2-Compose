@@ -1,7 +1,8 @@
-"""Extract scores for the official TEST split. No network calls or extraction of paths."""
+"""Prepare TEST or a reproducible subset of VALID from local HumTrans files."""
 import argparse
 import collections
 import json
+import random
 import re
 import struct
 import zipfile
@@ -73,9 +74,19 @@ def parse_midi(data):
     return [dict(start=a*scale, end=b*scale, pitch=p) for a, b, p in sorted(notes)]
 
 
-def prepare(root):
-    keys = json.loads((root/'train_valid_test_keys.json').read_text())['TEST']
-    if len(keys) != 769 or len(set(keys)) != 769:
+def prepare(root, valid=False):
+    split = json.loads((root/'train_valid_test_keys.json').read_text())
+    keys = split['TEST']
+    if valid:
+        keys = list(split['VALID'])
+        random.Random(20261221).shuffle(keys)
+        groups = collections.defaultdict(list)
+        for key in keys:
+            groups[tuple(key.split('_')[1:3])].append(key)
+        if len(groups) != 50 or any(tuple(k.split('_')[1:3]) in groups for k in split['TEST']):
+            raise ValueError('Unexpected validation segments or test overlap')
+        keys = [group[i] for i in range(3) for group in groups.values()]
+    if len(keys) != (150 if valid else 769) or len(set(keys)) != len(keys):
         raise ValueError('Unexpected split')
     scores = {}
     with zipfile.ZipFile(root/'all_midi.zip') as archive:
@@ -83,11 +94,13 @@ def prepare(root):
             if not re.fullmatch(r'[FM]\d{2}_\d{4}_\d{4}_\d+(?:_[UD]+)?', key):
                 raise ValueError('Invalid key')
             scores[key] = parse_midi(archive.read('midi_data/'+key+'.mid'))
-    (root/'scores.json').write_text(json.dumps(scores), encoding='utf8')
+    (root/('valid.json' if valid else 'scores.json')).write_text(json.dumps(scores), encoding='utf8')
     print(len(scores), 'scores,', sum(map(len, scores.values())), 'notes')
 
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('root', type=Path)
-    prepare(parser.parse_args().root)
+    parser.add_argument('--valid', action='store_true')
+    args = parser.parse_args()
+    prepare(args.root, args.valid)

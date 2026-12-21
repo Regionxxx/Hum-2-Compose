@@ -129,6 +129,17 @@ const Music=(()=>{
     });
     return new Uint8Array([...chars('MThd'),0,0,0,6,0,1,0,chunks.length,1,224,...chunks.flat()]);
   }
-  return {arrange,render,mix,wav,midi,sr};
+  // Keep playback and the editable score on the recording timeline.
+  function fromFirstNote(plan){
+    const offset=plan.tracks[0][0].t;
+    const shift=n=>({...n,t:n.t-offset,end:n.end-offset});
+    return {...plan,stop:plan.stop-offset,tracks:plan.tracks.map(track=>track.map(shift)),
+      chords:plan.chords.map(c=>({...c,t:c.t-offset}))};
+  }
+  function trimMix(plan,audio){
+    const offset=Math.round(sr*toSec(plan.tracks[0][0].t,plan.bpm));
+    return audio.map(channel=>channel.subarray(offset));
+  }
+  return {arrange,render,mix,wav,midi,sr,fromFirstNote,trimMix};
 })();
 if(typeof module!=="undefined")module.exports=Music;

@@ -66,59 +66,70 @@ const Pitch = (() => {
     frames.forEach((f,i)=>{
       if(f.rms>Math.max(.0006,.045*peak)) Object.assign(f,frequency(x,i*hop,diff));
     });
+    return {notes:segment(frames),frames};
+  }
+  // Frames are centered 10 ms apart. Pitch is fractional MIDI or absent.
+  function segment(frames,opt={}){
+    const {radius=5, jump=.92, minFrames=10, valley=.55, join=.06, snap=true, trim=.2}=opt;
+
     const smooth=frames.map((f,i)=>{
-      const window=frames.slice(Math.max(0,i-3),i+4).filter(v=>v.pitch);
-      return window.length>=4?median(window.map(v=>v.pitch)):null;
+      const a=frames.slice(Math.max(0,i-radius),i+radius+1).filter(x=>x.pitch);
+      return a.length>radius?median(a.map(x=>x.pitch)):null;
     });
-    // A brief energy valley can separate repeated attacks without interrupting
-    // the longer pitch window. Require sustained energy on both sides.
-    const energy=frames.map((f,i)=>{
-      const center=i*hop+span/2;
-      let power=0;
-      for(let k=center-hop/2;k<center+hop/2;k++)power+=x[k]*x[k];
-      return Math.sqrt(power/hop);
-    });
+    const energy=frames.map(f=>f.energy??f.rms);
+    const peak=Math.max(...energy);
+    const mean=i=>(energy[i-1]+energy[i]+energy[i+1])/3;
+    // Require sustained energy on both sides of a repeated note's attack.
     const attacks=new Set();
-    function side(i){
-      return median(energy.slice(i-2,i+3));
-    }
-    let last=-10;
-    for(let i=8;i<energy.length-8;i++){
+    let last=-9;
+    for(let i=7;i<frames.length-7;i++){
       if(i-last<8 || energy[i]>energy[i-1] || energy[i]>=energy[i+1])continue;
-      const a=side(i-6),b=side(i+6);
-      const floor=Math.min(a,b);
-      if(floor<peak*.06 || energy[i]>.18*floor || Math.max(energy[i-1],energy[i+1])>.55*floor)continue;
-      if(!smooth[i-5] || !smooth[i+5] || Math.abs(smooth[i-5]-smooth[i+5])>.55)continue;
-      attacks.add(i);last=i;
+      const floor=Math.min(mean(i-6),mean(i+6));
+      if(floor<peak*.05 || mean(i)>floor*valley)continue;
+      if(!smooth[i-5]||!smooth[i+5]||Math.abs(smooth[i-5]-smooth[i+5])>.72)continue;
+      attacks.add(i); last=i;
     }
-    const notes=[];
+    const groups=[];
     let group=[];
-    function finish(){
-      if(group.length>=8) {
-        const midi=median(group.map(i=>smooth[i]));
-        const start=Math.max(0,frames[group[0]].time-.005);
-        const end=frames[group[group.length-1]].time+.005;
-        const note={start,end,pitch:Math.round(midi),confidence:median(group.map(i=>frames[i].confidence||0))};
-        const prev=notes[notes.length-1];
-        const repeated=prev && [...attacks].some(i=>frames[i].time>=prev.end-.01 && frames[i].time<=start+.01);
-        if(prev && !repeated && prev.pitch===note.pitch && start-prev.end<.055) prev.end=end;
-        else notes.push(note);
+    function flush(){
+      if(group.length>=minFrames){
+        const start=group[0],end=group.at(-1);
+        const margin=Math.floor(group.length*trim);
+        const middle=group.slice(margin,group.length-margin);
+        const pitch=Math.round(median(middle.map(i=>smooth[i])));
+        const confidence=median(middle.map(i=>frames[i].confidence||0));
+        const prev=groups.at(-1);
+        const separated=prev&&Array.from(attacks).some(i=>i>prev.end&&i<=start);
+        if(prev && !separated && pitch===prev.pitch && (start-prev.end-1)*.01<join)prev.end=end;
+        else groups.push({start,end,pitch,confidence});
       }
       group=[];
     }
     for(let i=0;i<smooth.length;i++){
-      if(attacks.has(i)) finish();
-      if(smooth[i]==null){finish();continue}
+      if(attacks.has(i))flush();
+      if(!smooth[i]){flush();continue}
       if(group.length){
-        const center=median(group.slice(-20).map(k=>smooth[k]));
-        if(Math.abs(center-smooth[i])>.78 || Math.abs(smooth[group[0]]-smooth[i])>1.35) finish();
+        const center=median(group.slice(-22).map(k=>smooth[k]));
+        if(Math.abs(center-smooth[i])>jump || Math.abs(smooth[group[0]]-smooth[i])>1.65)flush();
       }
       group.push(i);
     }
-    finish();
-    return {notes,frames};
+    flush();
+    const notes=[];
+    for(const g of groups){
+      let a=g.start;
+      const prev=notes.at(-1);
+      // Refine the smoothed onset without moving into the previous note.
+      if(snap&&a>3){
+        const threshold=.25*Math.max(...energy.slice(a,a+7));
+        while(a>g.start-4 && energy[a-1]>threshold && (!prev||frames[a-1].time>prev.end))a--;
+        while(a<g.start+2&&energy[a]<threshold)a++;
+      }
+      const start=Math.max(prev?prev.end:0,frames[a].time-.005);
+      notes.push({start,end:frames[g.end].time+.005,pitch:g.pitch,confidence:g.confidence});
+    }
+    return notes;
   }
-
   // Deterministic synthetic voiced phrase, never used as transcription output.
   function demo(sr=44100){
     const data=new Float32Array(sr*10);
@@ -136,6 +147,6 @@ const Pitch = (() => {
     });
     return data;
   }
-  return {analyze,demo};
+  return {analyze,demo,segment};
 })();
 if(typeof module!=="undefined") module.exports=Pitch;

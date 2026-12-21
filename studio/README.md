@@ -33,6 +33,10 @@
 
 在仓库根目录运行 `node tests/compare-recording.cjs recordings/input.wav recordings/notes.json`。输入为一至两声道的 16 位 PCM WAV。省略标注参数时只输出候选歌曲与音符。原始录音、标注和报告请放在本地已忽略的 `recordings/` 目录。详见[评测记录](../docs/05-m0-validation.md#known-songs)。
 
+## 从首音开始导出
+
+确认旋律后，可勾选「导出时从首音开始」。WAV 与多轨 MIDI 一起去掉首音之前的等待，所有乐器按相同时间量平移。原声、试听和编辑仍按录音时间显示。若开头有弱起、预留空拍或需要与原录音同步，请保持默认不勾选。载入新录音时会重置此选项。
+
 ## 回归检查
 
 仓库根目录运行 `node --test tests/studio.test.cjs tests/benchmark.test.cjs tests/arranger.test.cjs`。使用 Node.js 24 验证，无需安装 npm 包。另用 `python -m unittest discover -s tests -v` 检查文档与样例。[查看真人哼唱评测](../docs/09-humtrans-evaluation.md)。
