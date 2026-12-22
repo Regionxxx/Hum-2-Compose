@@ -4,6 +4,8 @@
 
 **当前在设计 [成曲分轨与编辑](docs/13-song-editing.md)**，从导入音乐、辨认乐器和人声开始，逐步支持局部混音、乐器重奏和人声改编。[打开交互设计稿](docs/examples/song-editing/README.md)可用现成分轨试听操作。工作室暂未接入成曲分离，哼唱创作暂停迭代。
 
+**分轨实验已完成首轮实测。** [五种方案同测 50 段真实音乐](docs/14-separation-benchmark.md)，SCNet 的四类综合分最高。按[本地复现步骤](tools/separation/README.md)生成对照试听页，可同位置切换原轨与模型输出、去掉某一轨或试听调轻后的合奏。公开仓库只提供工具与统计。
+
 ## 现有的哼唱原型
 
 **单声部本地实验版已可试用。** Windows 安装 Python 3.12 后双击 [start-studio.cmd](start-studio.cmd)，首次联网安装依赖和 SwiftF0，之后在本机运行双引擎。直接用桌面 Chrome 或 Edge 打开 [studio/index.html](studio/index.html) 可免安装使用 YIN。两种方式均支持录音、估速、节奏建议、编曲与 WAV / MIDI 导出。

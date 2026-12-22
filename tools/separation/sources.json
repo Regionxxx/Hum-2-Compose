@@ -1,0 +1,70 @@
+{
+  "supplement.tar.gz": {
+    "url": "https://zenodo.org/records/1438309/files/MedleyDB_Sample.tar.gz",
+    "sha256": "603fa6cc6fc8d6dd0f5ffcc5bd97b8b2c74820e2498b1e44a285308e772d7910"
+  },
+  "mus.zip": {
+    "url": "https://github.com/sigsep/sigsep-mus-db/releases/download/v0.4.0/MUSDB18-7-STEMS.zip",
+    "sha256": "365f66acffc57282e474a4c24b32afec3678258c50b8d45646ac849b0a287df3"
+  },
+  "955717e8-8726e21a.th": {
+    "url": "https://dl.fbaipublicfiles.com/demucs/hybrid_transformer/955717e8-8726e21a.th",
+    "sha256": "8726e21a993978c7ba086d3872e7608d7d5bfca646ca4aca459ffda844faa8b4"
+  },
+  "5c90dfd2-34c22ccb.th": {
+    "url": "https://dl.fbaipublicfiles.com/demucs/hybrid_transformer/5c90dfd2-34c22ccb.th",
+    "sha256": "34c22ccb381c6f9fdbf324f04e1e2fe21aaaf293f5ded163a162697ff9a02ddd"
+  },
+  "bass-8d85a5bd.pth": {
+    "url": "https://zenodo.org/records/3370489/files/bass-8d85a5bd.pth",
+    "sha256": "8d85a5bd3f996a8867fca0e8442e077e5a3f5ec747a6112742452a8f347b39c8"
+  },
+  "drums-9619578f.pth": {
+    "url": "https://zenodo.org/records/3370489/files/drums-9619578f.pth",
+    "sha256": "9619578f885c54737cb0234f9f9a4a679ee4f31438fd77fd1dbe02bb16c2da0a"
+  },
+  "other-b52fbbf7.pth": {
+    "url": "https://zenodo.org/records/3370489/files/other-b52fbbf7.pth",
+    "sha256": "b52fbbf76479e752bd72e02304c602ac7802aa5bfbfb9cd12054b2695d5093ab"
+  },
+  "vocals-b62c91ce.pth": {
+    "url": "https://zenodo.org/records/3370489/files/vocals-b62c91ce.pth",
+    "sha256": "b62c91cedbc7a066f1778ead5b5cecb377aa3a46a31af1cce7c5c8769339d083"
+  },
+  "spleeter-5stem-drums-logits-fp16.onnx": {
+    "url": "https://github.com/matthewbae/spleeter-onnx-models/releases/download/spleeter-5stems-onnx-v1/spleeter-5stem-drums-logits-fp16.onnx",
+    "sha256": "6f9343d65b5d56ba27d4dc0d5df026304c4437802b90d60e615063e56c7d87fe"
+  },
+  "spleeter-5stem-bass-logits-fp16.onnx": {
+    "url": "https://github.com/matthewbae/spleeter-onnx-models/releases/download/spleeter-5stems-onnx-v1/spleeter-5stem-bass-logits-fp16.onnx",
+    "sha256": "a06adb692990dd3bb9aabf1cf3068b93036d1f6ae1aba68dc59a2d2230fdc650"
+  },
+  "spleeter-5stem-piano-logits-fp16.onnx": {
+    "url": "https://github.com/matthewbae/spleeter-onnx-models/releases/download/spleeter-5stems-onnx-v1/spleeter-5stem-piano-logits-fp16.onnx",
+    "sha256": "0c11f8124dc5dfe60229dd8c42c003d195aeae7830c8c7b598a84b29770e2d38"
+  },
+  "spleeter-5stem-other-logits-fp16.onnx": {
+    "url": "https://github.com/matthewbae/spleeter-onnx-models/releases/download/spleeter-5stems-onnx-v1/spleeter-5stem-other-logits-fp16.onnx",
+    "sha256": "9638fb7dbc8a3bdcf28d68dd1a4c0bf57d5af339d434f9ccd53d6f0c0744b039"
+  },
+  "spleeter-5stem-vocals-logits-fp16.onnx": {
+    "url": "https://github.com/matthewbae/spleeter-onnx-models/releases/download/spleeter-5stems-onnx-v1/spleeter-5stem-vocals-logits-fp16.onnx",
+    "sha256": "26b640cfd7f782dbc4a6de0e1f85590ce86529d7c1bff78e4c0fc4551d4d97bd"
+  },
+  "config_musdb18_scnet.yaml": {
+    "url": "https://github.com/ZFTurbo/Music-Source-Separation-Training/releases/download/v.1.0.6/config_musdb18_scnet.yaml",
+    "sha256": "19103def86d549701f824804fc5f3d244e8e8ccd4032da6ee9d5b4f2a5f2da16"
+  },
+  "scnet_checkpoint_musdb18.ckpt": {
+    "url": "https://github.com/ZFTurbo/Music-Source-Separation-Training/releases/download/v.1.0.6/scnet_checkpoint_musdb18.ckpt",
+    "sha256": "1bc0d1abb20bfdf966dcd07637bafd03e4bc13653d09ef18bc9b3e342eafe2aa"
+  },
+  "scnet/scnet.py": {
+    "url": "https://api.github.com/repos/ZFTurbo/Music-Source-Separation-Training/git/blobs/b27704dc922eb593dc76f3b9905aa8c0ea02507f",
+    "sha256": "a024c6a6b3e5eda6da29f052076772c277183dc273f144b4feca1c565030e1ed"
+  },
+  "scnet/separation.py": {
+    "url": "https://api.github.com/repos/ZFTurbo/Music-Source-Separation-Training/git/blobs/d902dac4d947123d3ba1270dd065be0d8b4c5ed9",
+    "sha256": "4fdda9982003b795c3b5d964f998ca0bc416d7c232b813706a6088b16a1a1639"
+  }
+}

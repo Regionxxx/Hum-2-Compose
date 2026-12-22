@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>分轨对照试听 · Hum 2 Compose</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--dim:#b0b8c7;--b:#ffffff1a;--green:#c4fa88;--tone:#90c4ff}
+body{margin:0;background:radial-gradient(ellipse 66% 60% at 15% -6%,#18334188,transparent),radial-gradient(ellipse 45% 50% at 80% -12%,#44355f66,transparent),#0e1015;color:#f4f6fa;font:15px/1.55 "Segoe UI","Microsoft YaHei",sans-serif;min-height:100vh}
+header,main,footer{width:min(1170px,93%);margin:auto}
+header,footer,.row,.brand,.modes,.tools,.song,.bar,.actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header,.row,.bar,footer{justify-content:space-between}
+header{padding:21px 0;border-bottom:1px solid var(--b)}
+.brand{font-weight:700;letter-spacing:-.4px;font-size:17px}
+.brand svg{color:var(--green)}
+.dim,small,footer,label{font-size:13px;color:var(--dim)}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(23px,3vw,33px);letter-spacing:-.6px;line-height:1.25}
+h2{font-size:17px}
+h3{font-size:14px;font-weight:500;color:var(--dim)}
+button,input,select,a{font:inherit;color:inherit;cursor:pointer}
+button,select,a{background:#ffffff08;border:1px solid var(--b);border-radius:9px;font-size:14px;padding:9px 13px;text-decoration:none}
+button:hover,a:hover{background:#ffffff14}
+button:disabled{opacity:.35;cursor:default}
+button[aria-pressed=true]{background:#c5fc8517;border-color:#c5fc8577;color:var(--green)}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--tone);outline-offset:3px}
+.title{margin:25px 0 19px}
+.title .dim{margin-top:6px}
+.song{margin:0 0 16px}
+select{background:#1c212a;width:min(390px,100%);height:43px}
+.song button{font-size:13px;color:#d0d7e2}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(275px,318px);gap:15px;align-items:start}
+section,aside{padding:22px;border-radius:16px;background:linear-gradient(123deg,#1c212a,#161920 74%);border:1px solid var(--b)}
+.bar{margin:8px 0 18px}
+#name{color:var(--tone);font-weight:620;font-size:19px}
+#wave{height:114px;background:repeating-linear-gradient(90deg,#ffffff08,#ffffff08 1px,transparent 1px,transparent 12.5%),#10141b;position:relative;overflow:hidden;border-radius:10px}
+canvas{width:100%;height:100%;display:block}
+#needle{width:2px;background:white;box-shadow:0 0 10px #fff9;position:absolute;height:100%;top:0;left:0}
+#seek{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0}
+#wave:focus-within{outline:2px solid #96bcff}
+#time{font-variant-numeric:tabular-nums;font-size:14px;color:#c3ccd6}
+#play{background:var(--green);color:#192310;font-weight:650;min-width:89px;border:0}
+.tools{margin:14px 0 20px}
+.tools a{margin-left:auto;color:#dae3ed}
+.modes{gap:6px}
+.modes button{font-size:14px}
+.choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 14px}
+.choices button{text-align:left;line-height:1.5;padding:11px 12px}
+.choices b{font-size:15px;display:block;font-weight:600}
+.choices small{display:block;font-size:12px}
+.choices button[aria-pressed=true] small{color:#b9dca1}
+#tip{line-height:1.75;min-height:43px}
+.stems{margin:15px 0 0;display:grid;gap:7px}
+.stems button{display:flex;align-items:center;gap:10px;padding:12px 11px;text-align:left}
+.stems span{margin-left:auto;font-size:12px;color:var(--dim)}
+.stems button:before{content:"";width:4px;height:17px;border-radius:4px;background:var(--c)}
+.stems button[aria-pressed=true]{border-color:var(--c);color:var(--c);background:#ffffff09}
+aside p{margin-top:16px;border-top:1px solid var(--b);padding-top:15px}
+#status{color:#ffd4a6;margin:6px 0;font-size:13px}
+#status:empty{display:none}
+footer{padding:17px 0 26px}
+summary{cursor:pointer;font-size:14px;color:#d4ddea}
+details{margin-top:14px;border-top:1px solid var(--b);padding-top:13px}
+details p{margin:6px 0}
+#native audio{width:100%;margin-top:9px}
+@media(max-width:880px){.grid{grid-template-columns:minmax(0,1fr)}aside{grid-row:1}.stems{grid-template-columns:repeat(4,1fr);gap:6px;margin-top:9px}.stems button{padding:8px}.stems span,aside p{display:none}section,aside{padding:15px}.title{margin:16px 0 14px}.song{gap:5px}.song button{padding:7px 10px}.bar{margin:0 0 10px}#wave{height:88px}}
+@media(max-width:580px){.stems{grid-template-columns:repeat(3,1fr)}.stems button{gap:5px;font-size:13px;padding:6px}.choices{grid-template-columns:repeat(2,minmax(0,1fr))}.choices b{font-size:14px}.choices button{padding:8px}.tools,.modes{gap:5px}.tools button,.tools a,.modes button{font-size:13px;padding:8px 10px}header{padding:13px 0}.brand{font-size:15px}.brand+small{font-size:11px}#name{font-size:16px}.tools a{margin-left:0}#play{min-width:72px}.song label{display:none}}
+</style></head>
+<body>
+<header><div class="brand"><svg viewBox="0 0 24 24" width="27" height="27" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M2 10v4M7 6v12M12 3v18M17 7v10M22 10v4"/></svg>Hum 2 Compose</div><small>本地试听　/　真实歌曲分轨对照</small></header>
+<main>
+<div class="title"><h1 id="title">分轨试听</h1><p class="dim" id="sub"></p></div>
+<div class="song"><label for="songs">选择片段</label><select id="songs" aria-label="选择片段"></select>
+<button data-id="45">听全乐队</button><button data-id="11">听清晰人声</button><button data-id="25">听困难样本</button><button id="guitarCase">听吉他</button><button id="pianoCase">听钢琴候选</button></div>
+<div class="grid">
+<section>
+<div class="bar"><div id="name" aria-live="polite"></div><div id="time">0.00 / 0.00 s</div></div>
+<div id="wave"><canvas id="canvas" height="240" width="1500"></canvas><div id="needle"></div><input type="range" aria-label="播放位置" id="seek" min="0" max="1" step=".001" value="0"></div>
+<div class="tools"><button id="play">▶ 播放</button><button id="start">从头听</button><button id="loop" aria-pressed="true">循环</button><a id="save" hidden>下载 WAV ↓</a></div>
+<div id="status" role="status"></div>
+<div class="modes"><button data-mode="mix">原曲</button><button data-mode="solo">单听这轨</button><button data-mode="minus">去掉这轨</button><button data-mode="reduce">这轨 −6 dB</button><button id="alt" hidden>用 SCNet 去人声听吉他</button></div>
+<div class="row" style="margin-top:22px"><h2>同一位置对比</h2><small>点选即试听</small></div>
+<div class="choices" id="choices"></div>
+<p class="dim" id="tip"></p>
+<details><summary>怎么听分离质量</summary>
+<p class="dim">先选一个声部，交替点「原始分轨」与模型。听有没有别的乐器漏进来，再点「去掉这轨」听剩余声音是否受损。每首歌共用一个增益，只为防止削波。波形高度按当前声音缩放。</p>
+<p class="dim">括号内的 dB 是该片段独听轨与原轨的信号失真比（SDR），越高越接近。吉他、钢琴和其余声部会合并后与 MUSDB18 的其他伴奏对照。细分声部缺少原轨时不评分。仅供本地研究试听。</p></details>
+<div id="native" hidden><audio id="backup" controls></audio></div>
+</section>
+<aside><div class="row"><h2>选一个声音</h2><small>切换独听</small></div><div class="stems" id="stems"></div>
+<p class="dim">想知道某个声音是什么？在同一句上轮换独听，再回到原曲。灰色选项表示该方案没有输出这条独立音轨。</p></aside>
+</div></main>
+<footer><span>原始参考轨与模型实际输出　·　44.1 kHz 立体声</span><span>空格播放或暂停　·　左右方向键跳转一秒</span></footer>
+<script src="index.js"></script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const models={ref:'原始分轨',scnet:'SCNet',htdemucs:'Demucs 4',htdemucs_6s:'Demucs 6',umxhq:'Open-Unmix',spleeter5:'Spleeter 5'};
+const names={vocals:'人声',drums:'鼓组',bass:'贝斯',other:'其他伴奏',guitar:'吉他',piano:'钢琴',rest:'剩余伴奏',flute:'长笛',violin:'小提琴'};
+const hues=['#99c3ff','#ffc486','#8be7c8','#b4a8ff','#faabbd','#c8e48f','#8fcedf','#ffd594','#aedafc'];
+const modes={mix:'原曲',solo:'独听',minus:'去掉',reduce:'调低'};
+const cache=new Map(),waiting=new Map();
+let row,stem='vocals',model='scnet',mode='mix',ctx,source,current,origin=0,offset=0,loop=true,version=0,playing=false,link=null;
+const press=(b,v)=>b.setAttribute('aria-pressed',String(v));
+const available=(m,k)=>row.tracks[m].includes(k);
+const duration=()=>row.frames/44100;
+const position=()=>playing?Math.min(duration(),Math.max(0,ctx.currentTime-origin)):offset;
+window.putAudio=(key,data)=>{const complete=waiting.get(key);if(complete)complete(data)};
+function load(key){
+  if(cache.has(key))return cache.get(key);
+  const p=new Promise((resolve,reject)=>{
+    const script=document.createElement('script');
+    script.src='clips/'+key+'.js';
+    waiting.set(key,resolve);
+    script.onload=()=>{waiting.delete(key);script.remove()};
+    script.onerror=()=>{waiting.delete(key);cache.delete(key);script.remove();reject(Error('未找到本地录音，请让 clips 文件夹和试听页留在一起。'))};
+    document.head.append(script);
+  });
+  cache.set(key,p);
+  return p;
+}
+async function pcm(key){
+  const data=await load(key);
+  if(typeof data!=='string')return data;
+  const raw=Uint8Array.from(atob(data),c=>c.charCodeAt(0));
+  const buf=await ctx.decodeAudioData(raw.buffer);
+  if(buf.length!==row.frames||buf.numberOfChannels!==2)throw Error('声道或长度与原曲不一致');
+  if(key.startsWith(row.id+'/'))cache.set(key,Promise.resolve(buf));
+  return buf;
+}
+async function output(){
+  const key=row.id+'/';
+  if(mode==='mix')return pcm(key+'ref-mix');
+  const [isolated,mix]=await Promise.all([pcm(key+model+'-'+stem),mode==='solo'?null:pcm(key+'ref-mix')]);
+  if(!mix)return isolated;
+  const out=ctx.createBuffer(2,row.frames,44100),gain=mode==='minus'?1:1-10**(-6/20);
+  for(let ch=0;ch<2;ch++){
+    const x=mix.getChannelData(ch),s=isolated.getChannelData(ch),y=out.getChannelData(ch);
+    for(let i=0;i<y.length;i++)y[i]=x[i]-gain*s[i];
+  }
+  return out;
+}
+function stop(){
+  offset=position();
+  playing=false;
+  if(source){source.onended=null;source.stop();source.disconnect();source=null}
+  $('play').textContent='▶ 播放';
+}
+function start(){
+  if(!current)return;
+  if(offset>=duration()-.01)offset=0;
+  const s=ctx.createBufferSource();
+  s.buffer=current;
+  s.connect(ctx.destination);
+  s.onended=()=>{if(source!==s)return;source=null;playing=false;offset=0;if(loop)start();else $('play').textContent='▶ 播放'};
+  origin=ctx.currentTime-offset;
+  s.start(0,offset);
+  source=s;playing=true;$('play').textContent='Ⅱ 暂停';
+}
+function download(buf){
+  const a=$('save');
+  if(link)URL.revokeObjectURL(link);
+  const length=buf.length*4,bytes=new ArrayBuffer(44+length),v=new DataView(bytes);
+  function four(at,t){for(let j=0;j<4;j++)v.setUint8(at+j,t.charCodeAt(j))}
+  four(0,'RIFF');v.setUint32(4,length+36,true);four(8,'WAVE');four(12,'fmt ');
+  v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,2,true);
+  v.setUint32(24,44100,true);v.setUint32(28,176400,true);v.setUint16(32,4,true);v.setUint16(34,16,true);
+  four(36,'data');v.setUint32(40,length,true);
+  for(let c=0;c<2;c++){
+    const x=buf.getChannelData(c);
+    for(let i=0;i<x.length;i++)v.setInt16(44+i*4+2*c,Math.max(-32768,Math.min(32767,Math.round(x[i]*32768))),true);
+  }
+  link=URL.createObjectURL(new Blob([bytes],{type:'audio/wav'}));
+  a.href=link;a.download=row.id+'-'+(mode==='mix'?'mix':model+'-'+stem+'-'+mode)+'.wav';a.hidden=false;
+}
+function draw(){
+  const cv=$('canvas'),g=cv.getContext('2d'),bars=260;
+  g.clearRect(0,0,cv.width,cv.height);
+  if(!current)return;
+  const half=cv.height/2;
+  const heights=new Float32Array(bars);
+  for(let c=0;c<2;c++){
+    const x=current.getChannelData(c);
+    for(let i=0;i<x.length;i++){
+      const b=Math.floor(i*bars/x.length);
+      heights[b]=Math.max(heights[b],Math.abs(x[i]));
+    }
+  }
+  const max=Math.max(.001,...heights);
+  g.fillStyle=getComputedStyle(document.body).getPropertyValue('--tone').trim();
+  heights.forEach((v,i)=>{let h=Math.max(1,v/max*(half-12));g.fillRect(i*cv.width/bars,half-h,4,2*h)});
+}
+function clock(){
+  const t=position();
+  $('seek').value=t/duration();
+  $('time').textContent=t.toFixed(2)+' / '+duration().toFixed(2)+' s';
+  $('needle').style.left=(t/duration()*100)+'%';
+  requestAnimationFrame(clock);
+}
+function render(){
+  $('title').textContent=row.title;
+  $('sub').textContent=(row.group==='musdb'?'MUSDB18 · 测试片段 '+row.id+' / 50':'MedleyDB · 补充对照')+'　·　'+duration().toFixed(2)+' 秒　·　五种方案';
+  $('songs').value=row.id;
+  $('alt').hidden=row.id!=='A';
+  document.body.style.setProperty('--tone',mode==='mix'?'#c4fa88':hues[Object.keys(names).indexOf(stem)]);
+  $('name').textContent=mode==='mix'?'原曲合奏':models[model]+' · '+modes[mode]+names[stem]+(mode==='reduce'?' 6 dB':'');
+  document.querySelectorAll('[data-mode]').forEach(b=>press(b,b.dataset.mode===mode));
+  for(const b of document.querySelectorAll('[data-stem]')){
+    const k=b.dataset.stem;
+    b.hidden=['flute','violin'].includes(k)&&!available('ref',k);
+    b.style.display=b.hidden?'none':'flex';
+    press(b,stem===k);
+    b.querySelector('span').textContent=row.missing?.includes(k)?'无原轨':({guitar:available('ref','guitar')?'可对照原轨':'六轨版',piano:'五 / 六轨版',rest:'细分后',flute:'原始录音',violin:'原始录音'})[k]||'四组对照';
+  }
+  for(const b of document.querySelectorAll('[data-model]')){
+    const m=b.dataset.model, ok=available(m,stem), score=row.scores?.[m]?.[stem];
+    b.disabled=!ok;press(b,mode!=='mix'&&m===model);
+    b.querySelector('small').textContent=!ok?(m==='ref'?'无独立原轨':'无此输出'):m==='ref'?'录音参考':typeof score==='number'?'SDR '+score.toFixed(2)+' dB':'仅试听';
+  }
+  $('tip').textContent=row.note||({guitar:'六轨版估计的吉他。该曲没有单独吉他参考轨，不能只靠这条输出判断是否真的存在吉他。',piano:'两种钢琴估计都可能混有其他声音。该曲没有单独钢琴真值，输出接近静音时也请保持正常音量。',other:'五轨和六轨方案的细分声部在这里重新合并，便于与原始的其他伴奏公平比较。',rest:'六轨版扣除了吉他与钢琴，五轨版只扣除了钢琴。两者的剩余伴奏范围不同。'})[stem]||'先听原始分轨，再点不同模型。切换时播放位置不变，负分意味着误差能量大于原轨能量。';
+}
+async function listen(auto=true,rewind=false){
+  const ticket=++version;
+  stop();if(rewind)offset=0;
+  $('backup').pause();$('native').hidden=true;$('save').hidden=true;
+  render();
+  $('status').textContent='正在读取本地分轨…';
+  current=null;
+  try{
+    ctx=ctx||new AudioContext({sampleRate:44100});
+    if(auto&&ctx.state!=='running')await ctx.resume();
+    const buf=await output();
+    if(ticket!==version)return;
+    current=buf;
+    $('status').textContent='';
+    draw();download(buf);
+    if(auto)start();
+  }catch(error){
+    if(ticket!==version)return;
+    $('status').textContent='无法启动同步试听。下方播放器可直接听原曲或独立轨道。';
+    try{
+      const key=row.id+'/'+(mode==='mix'?'ref-mix':model+'-'+stem);
+      cache.delete(key);
+      const data=await load(key);
+      if(ticket!==version)return;
+      $('backup').src='data:audio/flac;base64,'+data;
+      $('native').hidden=false;
+    }catch(e){$('status').textContent=e.message}
+  }
+}
+function choose(id,playNow=true,k='vocals',solo=false){
+  cache.clear();row=window.tracks.find(r=>r.id===id);
+  stem=k;model=['guitar','piano'].includes(k)?'htdemucs_6s':'scnet';mode=solo||k!=='vocals'?'solo':'mix';
+  listen(playNow,true);
+}
+function toggle(){
+  if(playing){stop();return}
+  listen();
+}
+function jump(t){
+  const resume=playing;
+  stop();offset=Math.max(0,Math.min(t,duration()-.01));
+  if(resume)start();
+}
+for(const r of window.tracks){
+  const opt=document.createElement('option');opt.value=r.id;opt.textContent=r.id+'　'+r.title;$('songs').append(opt);
+}
+for(const [m,label] of Object.entries(models)){
+  const b=document.createElement('button');
+  b.dataset.model=m;b.innerHTML='<b>'+label+'</b><small></small>';
+  b.onclick=()=>{model=m;if(mode==='mix')mode='solo';listen()};
+  $('choices').append(b);
+}
+Object.entries(names).forEach(([k,label],i)=>{
+  const b=document.createElement('button');
+  b.dataset.stem=k;b.innerHTML=label+'<span></span>';b.style.setProperty('--c',hues[i]);
+  b.onclick=()=>{
+    stem=k;mode='solo';
+    if(!available(model,k))model=['htdemucs_6s','spleeter5','ref'].find(m=>available(m,k));
+    listen();
+  };
+  $('stems').append(b);
+});
+$('play').onclick=toggle;
+$('loop').onclick=()=>{loop=!loop;press($('loop'),loop)};
+$('start').onclick=()=>listen(true,true);
+$('seek').oninput=()=>jump(Number($('seek').value)*duration());
+$('songs').onchange=e=>choose(e.target.value);
+$('guitarCase').onclick=()=>choose(window.tracks.find(r=>r.extra_ref?.includes('guitar'))?.id||'46',true,'guitar');
+$('pianoCase').onclick=()=>choose('03',true,'piano');
+$('alt').onclick=()=>{stem='vocals';model='scnet';mode='minus';listen()};
+document.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>choose(b.dataset.id,true,'vocals',b.dataset.id!=='45'));
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{mode=b.dataset.mode;listen()});
+document.addEventListener('keydown',e=>{
+  if(e.target.matches('input,select,audio,a')||(e.target.matches('button')&&e.code==='Space'))return;
+  if(e.code==='Space'){e.preventDefault();toggle()}
+  if(e.code==='ArrowLeft'||e.code==='ArrowRight'){e.preventDefault();jump(position()+(e.code==='ArrowLeft'?-1:1))}
+});
+const query=new URLSearchParams(location.search);
+const selected=window.tracks.find(r=>r.id===query.get('song'))?.id||'45';
+choose(selected,false);clock();
+</script></body></html>

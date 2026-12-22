@@ -1,0 +1,54 @@
+{
+  "htdemucs": {
+    "macro_delta_interval_db": [
+      0.0029357499999995568,
+      1.0294112187499993
+    ],
+    "scnet_song_mean_wins": 43,
+    "scnet_stem_wins": {
+      "vocals": 45,
+      "drums": 39,
+      "bass": 28,
+      "other": 44
+    }
+  },
+  "htdemucs_6s": {
+    "macro_delta_interval_db": [
+      0.5554042187499997,
+      1.50944171875
+    ],
+    "scnet_song_mean_wins": 46,
+    "scnet_stem_wins": {
+      "vocals": 44,
+      "drums": 40,
+      "bass": 34,
+      "other": 45
+    }
+  },
+  "umxhq": {
+    "macro_delta_interval_db": [
+      2.8097982499999996,
+      3.965916062499999
+    ],
+    "scnet_song_mean_wins": 50,
+    "scnet_stem_wins": {
+      "vocals": 50,
+      "drums": 48,
+      "bass": 48,
+      "other": 46
+    }
+  },
+  "spleeter5": {
+    "macro_delta_interval_db": [
+      2.7388975312500006,
+      3.844975531249999
+    ],
+    "scnet_song_mean_wins": 50,
+    "scnet_stem_wins": {
+      "vocals": 48,
+      "drums": 48,
+      "bass": 47,
+      "other": 48
+    }
+  }
+}

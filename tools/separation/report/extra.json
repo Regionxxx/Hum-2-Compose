@@ -1,0 +1,22 @@
+{
+  "A": {
+    "title": "Liz Nelson - Rainfall",
+    "start_s": 252.0,
+    "htdemucs_6s_guitar_sdr": 5.676,
+    "htdemucs_vocals_sdr": 15.5842,
+    "htdemucs_6s_vocals_sdr": 16.7671,
+    "scnet_vocals_sdr": 19.7482,
+    "umxhq_vocals_sdr": 12.0724,
+    "spleeter5_vocals_sdr": 12.9254,
+    "htdemucs_6s_piano_relative_to_mix_db": -63.5991,
+    "spleeter5_piano_relative_to_mix_db": -102.4227,
+    "guitar_by_removing_scnet_vocals_sdr": 19.187
+  },
+  "B": {
+    "title": "Phoenix - Scotch Morris",
+    "start_s": 154.0,
+    "htdemucs_6s_guitar_sdr": 5.5656,
+    "htdemucs_6s_piano_relative_to_mix_db": -61.6047,
+    "spleeter5_piano_relative_to_mix_db": -26.8199
+  }
+}
