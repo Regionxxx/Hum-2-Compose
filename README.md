@@ -4,6 +4,8 @@
 
 **现在可以导入自己的歌曲分轨。** Windows 安装 Python 3.12 后双击 [start-studio.cmd](start-studio.cmd)，首次联网安装依赖和模型。打开[本机歌曲分轨](http://127.0.0.1:8765/#songs)，拖入音频，SCNet 自动分出人声、鼓组、贝斯和其他伴奏。点「独听」找声音，调音量或静音后点「导出合奏 WAV」。想试着提取吉他或钢琴，点「尝试细分」生成独立的 Demucs 六轨版。两版可随时切换。详见[操作与限制](studio/README.md)。
 
+**听几轨可以直接多选。** 六轨版点「只听吉他＋钢琴」，或点任一轨「独听」后用「同听」加入其他轨。可选的 [PaSST 乐器识别](studio/README.md#乐器候选)会列出可能听到的乐器和试听位置，安装时双击 [setup-instruments.cmd](setup-instruments.cmd)。候选类别和实际能编辑的轨道分开显示。
+
 [成曲分轨与编辑设计](docs/13-song-editing.md)还包括选区混音、乐器重奏和人声改编等后续计划。[交互设计稿](docs/examples/song-editing/README.md)可用现成分轨试听操作。哼唱创作保留，暂停迭代。
 
 **分轨实验已完成首轮实测。** [五种方案同测 50 段真实音乐](docs/14-separation-benchmark.md)，SCNet 的四类综合分最高。按[本地复现步骤](tools/separation/README.md)生成对照试听页，可同位置切换原轨与模型输出、去掉某一轨或试听调轻后的合奏。公开仓库只提供工具与统计。

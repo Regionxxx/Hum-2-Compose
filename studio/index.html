@@ -86,7 +86,7 @@
           <input id="songSeek" type="range" min="0" max="1" value="0" step=".001" aria-label="歌曲播放位置">
         </div>
         <div class="head songNow"><span id="songListening"></span><small id="songTrim"></small></div>
-        <div class="head songMixTitle"><h2>分轨混音</h2><div class="row"><button id="songUndo">撤销</button><button id="songReset">重置混音</button></div></div>
+        <div class="head songMixTitle"><h2>分轨混音</h2><div class="row"><button id="songDuo" hidden>只听吉他＋钢琴</button><button id="songUndo">撤销</button><button id="songReset">重置混音</button></div></div>
         <div id="songTracks"></div>
       </div>
       <aside class="songAssistant">
@@ -103,9 +103,15 @@
         <p id="songNote" aria-live="polite"></p>
         <button id="songRefine">尝试细分 · Demucs 六轨</button>
         <button id="songRetry" hidden>重新分轨 · SCNet</button>
+        <section id="songTags" hidden>
+          <div class="head"><h3>可能听到的乐器</h3><small id="songCount"></small></div>
+          <p id="songScanStatus" role="status"></p>
+          <div id="songCandidates"></div>
+          <button id="songScanAction" hidden>停止识别</button>
+        </section>
         <div class="songGuide">
-          <h3>怎样找到想改的声音？</h3>
-          <p>点「独听」听一轨，再点「合奏」回到同一句。静音和音量会写入导出文件，独听和原曲对比只影响试听。</p>
+          <h3>怎样一起听几轨？</h3>
+          <p>点「独听」听一轨，再点其他轨的「同听」加入或移出。点「合奏」恢复全部。选听只影响试听，导出按各轨音量和静音设置混音。</p>
         </div>
       </aside>
     </div>
@@ -206,6 +212,6 @@
 <audio id="player" hidden></audio>
 </main>
 <script src="pitch.js"></script><script src="music.js"></script><script src="samples.js"></script><script src="benchmark.js"></script><script src="arranger.js"></script><script src="coach.js"></script><script src="notation.js"></script><script src="studio.js"></script><script src="workspace.js"></script>
-<script src="stem-mix.js"></script><script src="song.js"></script>
+<script src="stem-mix.js"></script><script src="instruments.js"></script><script src="song.js"></script>
 <!-- Samples and credits: SAMPLES.md -->
 </html>

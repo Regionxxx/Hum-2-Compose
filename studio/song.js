@@ -6,11 +6,12 @@
   const tones={vocals:'#94bbff',drums:'#ffba83',bass:'#64dcc5',other:'#c6abff',guitar:'#ff9fb6',piano:'#e0e681'};
   const titles={scnet:'SCNet 四轨',htdemucs_6s:'Demucs 六轨'};
   const installed=(document.querySelector('main').dataset.stems||'').split(' ');
+  const hasTags=document.querySelector('main').dataset.openmic==='1';
   const setPressed=(b,v)=>b.setAttribute('aria-pressed',String(v));
   const message=text=>{ui('Status').textContent=text};
   const toTime=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
-  let song=null,model='',task=null,exporting=false,decoding=false;
-  let context,nodes=[],offset=0,origin=0,solo=-1,original=true,loop=false;
+  let song=null,model='',task=null,scan=null,exporting=false,decoding=false;
+  let context,nodes=[],offset=0,origin=0,selected=[],original=true,loop=false;
   let revision=0,protectTimer,animation,trim=1;
   const version=()=>song?.versions[model];
   const tracks=()=>version()?.tracks||[];
@@ -72,7 +73,7 @@
     nodes=[];ui('Play').textContent='▶ 播放';clock();
   }
   function levels(){
-    const gains=coefficients(tracks(),solo,original);
+    const gains=coefficients(tracks(),selected,original);
     nodes.forEach(({level},i)=>{
       level.gain.setTargetAtTime(gains[i]*trim,context.currentTime,.009);
     });
@@ -80,21 +81,31 @@
   function updateMonitor(){
     const v=++revision;
     clearTimeout(protectTimer);
-    setPressed(ui('Original'),original);setPressed(ui('Mix'),!original&&solo<0);
+    setPressed(ui('Original'),original);setPressed(ui('Mix'),!original&&!selected.length);
+    const chosen=selected.map(i=>tracks()[i]);
+    setPressed(ui('Duo'),chosen.length===2&&chosen.every(t=>['piano','guitar'].includes(t.name)));
     const rowElements=ui('Tracks').children;
     tracks().forEach((t,i)=>{
       const el=rowElements[i];if(!el)return;
       el.classList.toggle('muted',t.muted);
       el.querySelector('input').value=Math.round(t.gain*100);
       el.querySelector('output').textContent=Math.round(t.gain*100)+'%';
-      setPressed(el.querySelector('.solo'),i===solo);
+      const active=selected.includes(i);
+      el.classList.toggle('selected',active);
+      el.classList.toggle('excluded',!!selected.length&&!active);
+      setPressed(el.querySelector('.solo'),active&&selected.length===1);
+      const join=el.querySelector('.join');
+      setPressed(join,active);
+      join.textContent=active?'移出':'同听';
+      join.setAttribute('aria-label',(active?'移出':'同听')+labels[t.name]);
       setPressed(el.querySelector('.mute'),t.muted);
     });
     ui('Undo').disabled=!(version()?.history.length);
     ui('Listening').textContent=original?'正在试听 · 原曲':
-      solo>=0?'独听 · '+labels[tracks()[solo].name]+(tracks()[solo].muted?'（暂时忽略静音）':''):
+      chosen.length?(chosen.length===1?'独听':'同听')+' · '+chosen.map(t=>labels[t.name]).join(' ＋ ')+
+        (chosen.some(t=>t.muted)?'（暂时忽略所选轨静音）':''):
       tracks().every(t=>t.muted||!t.gain)?'合奏 · 全部静音':'合奏 · '+titles[model];
-    const gains=coefficients(tracks(),solo,original);
+    const gains=coefficients(tracks(),selected,original);
     ui('Trim').textContent='';
     levels();
     protectTimer=setTimeout(async()=>{
@@ -111,7 +122,7 @@
       if(context.state!=='running')await context.resume();
       if(nodes.length||exporting||root.hidden)return;
       if(offset>=song.mix.duration-.001)offset=0;
-      const gains=coefficients(tracks(),solo,original);
+      const gains=coefficients(tracks(),selected,original);
       nodes=audio().map((buffer,i)=>{
         const source=context.createBufferSource(),level=context.createGain();
         source.buffer=buffer;level.gain.value=gains[i]*trim;source.connect(level);level.connect(context.destination);
@@ -128,8 +139,8 @@
       ui('Play').textContent='Ⅱ 暂停';clock();updateMonitor();
     }catch(e){pause();message('播放未启动，请检查浏览器的音频权限后再试。')}
   }
-  function monitor(isOriginal,index=-1){
-    original=isOriginal;solo=index;updateMonitor();
+  function monitor(isOriginal,indices=[]){
+    original=isOriginal;selected=indices;updateMonitor();
     if(!nodes.length)play();
   }
   function seek(pos){
@@ -141,6 +152,59 @@
   ui('Loop').onclick=()=>{loop=!loop;setPressed(ui('Loop'),loop)};
   ui('Original').onclick=()=>monitor(true);
   ui('Mix').onclick=()=>monitor(false);
+  ui('Duo').onclick=()=>monitor(false,ui('Duo').getAttribute('aria-pressed')==='true'?[]:
+    tracks().flatMap((t,i)=>['guitar','piano'].includes(t.name)?[i]:[]));
+  function renderTags(){
+    const box=ui('Candidates'),list=song.candidates;
+    box.replaceChildren();
+    ui('Count').textContent=list.length?list.length+' 类候选':'';
+    for(const {key,label,at} of list){
+      const button=document.createElement('button'),hint=document.createElement('small'),time=document.createElement('span');
+      const direct=tracks().some(t=>t.name===key);
+      hint.textContent=direct?'有同名轨':model==='scnet'&&['guitar','piano'].includes(key)?'六轨可尝试':'仅定位';
+      time.textContent='▶ '+toTime(at);
+      button.append(label,hint,time);
+      button.title='从 '+toTime(at)+' 听原曲片段，核对'+label;
+      button.onclick=()=>{pause();offset=at;clock();monitor(true)};
+      box.append(button);
+    }
+  }
+  async function identify(){
+    if(!song?.versions.scnet||scan)return;
+    const current=song,parts=InstrumentScan.windows(current.mix.length);
+    const status=ui('ScanStatus'),action=ui('ScanAction');
+    ui('Tags').hidden=false;
+    action.hidden=true;
+    if(!hasTags){status.textContent='运行 setup-instruments.cmd 安装本机识别模型后，在新标签页打开工作室。';return}
+    if(!parts.length){status.textContent='乐器识别需要至少 2 秒的音频。';return}
+    const job=scan=new AbortController(),rows=[];
+    const {signal}=job;
+    current.candidates=[];renderTags();
+    action.hidden=false;action.textContent='停止识别';
+    try{
+      for(const [i,part] of parts.entries()){
+        status.textContent='本机识别 '+(i+1)+' / '+parts.length+' 段 · 可继续混音';
+        const {pcm,power}=InstrumentScan.prepare(current.mix,current.versions.scnet.tracks,part);
+        const res=await fetch('/instruments',{method:'POST',headers:{'Content-Type':'application/octet-stream'},body:pcm,signal});
+        if(!res.ok)throw Error('Tagging failed');
+        const scores=await res.json();
+        signal.throwIfAborted();
+        rows.push({scores,power,start:part[0]});
+        current.candidates=InstrumentScan.candidates(rows,parts.length);
+        renderTags();
+      }
+      action.hidden=true;
+      status.textContent=current.candidates.length?'点候选听原曲片段。类别可能有误或遗漏，人声不计入。':
+        '暂时没有足够线索判断乐器种类，仍可逐轨试听。';
+    }catch(e){
+      if(current!==song)return;
+      status.textContent=(signal.aborted?'识别已停止。':'乐器识别失败。')+'分轨仍可使用，候选仅覆盖已分析片段。';
+      action.textContent='重新识别';
+    }finally{
+      if(job===scan)scan=null;
+    }
+  }
+  ui('ScanAction').onclick=()=>scan?scan.abort():identify();
   function remember(state){
     const v=version();
     if(!state||!state.some((t,i)=>t.gain!==v.tracks[i].gain||t.muted!==v.tracks[i].muted))return;
@@ -152,11 +216,11 @@
   }
   ui('Undo').onclick=()=>{
     const prev=version()?.history.pop();if(!prev)return;
-    tracks().forEach((t,i)=>Object.assign(t,prev[i]));solo=-1;editMix();
+    tracks().forEach((t,i)=>Object.assign(t,prev[i]));selected=[];editMix();
   };
   ui('Reset').onclick=()=>{
     const prev=mixState();tracks().forEach(t=>{t.gain=1;t.muted=false});
-    remember(prev);solo=-1;editMix();
+    remember(prev);selected=[];editMix();
   };
   function renderRows(){
     ui('Tracks').replaceChildren();
@@ -165,7 +229,7 @@
       el.className='stemRow';el.style.setProperty('--tone',tones[t.name]);
       el.innerHTML='<label></label><canvas width="700" height="78" aria-hidden="true"></canvas>'+
        '<input type="range" min="0" max="150" step="1"><output class="stemLevel"></output>'+
-       '<button class="solo">独听</button><button class="mute">静音</button>';
+       '<button class="solo">独听</button><button class="join">同听</button><button class="mute">静音</button>';
       const slider=el.querySelector('input'),label=el.querySelector('label');
       label.textContent=name;label.htmlFor=slider.id='stem-'+t.name;
       slider.setAttribute('aria-label',name+'音量');slider.title='双击恢复 100%';
@@ -175,8 +239,9 @@
       slider.ondblclick=()=>{prev=mixState();t.gain=1;remember(prev);prev=null;editMix()};
       const one=el.querySelector('.solo'),mute=el.querySelector('.mute');
       one.setAttribute('aria-label','独听'+name);mute.setAttribute('aria-label','静音'+name);
-      one.onclick=()=>monitor(false,solo===i?-1:i);
-      mute.onclick=()=>{const state=mixState();t.muted=!t.muted;remember(state);solo=-1;editMix()};
+      one.onclick=()=>monitor(false,selected.length===1&&selected[0]===i?[]:[i]);
+      el.querySelector('.join').onclick=()=>monitor(false,selected.includes(i)?selected.filter(j=>j!==i):[...selected,i]);
+      mute.onclick=()=>{const state=mixState();t.muted=!t.muted;remember(state);selected=[];editMix()};
       paintWave(el.querySelector('canvas'),t.audio,tones[t.name]);
       ui('Tracks').append(el);
     });
@@ -191,6 +256,7 @@
     ui('Replace').disabled=!!task||decoding||exporting;
     ui('Export').disabled=!ready||!!task||exporting||decoding;
     ui('Mix').disabled=!ready;
+    ui('Duo').hidden=model!=='htdemucs_6s';
     ui('Reset').disabled=!ready;
     ui('Undo').disabled=!version()?.history.length;
     ui('Progress').hidden=!task;
@@ -205,8 +271,8 @@
   }
   function switchTo(key){
     const running=nodes.length>0;pause();
-    model=key;solo=-1;original=false;
-    renderRows();controls();updateMonitor();
+    model=key;selected=[];original=false;
+    renderRows();controls();updateMonitor();renderTags();
     ui('Note').textContent=key==='scnet'?
       (song.versions.htdemucs_6s?'当前使用四轨。两版各自保留混音设置。':'人声可能包含和声。想单听其他伴奏里的吉他或钢琴，可以从原曲再试六轨分离。'):
       '六轨已从原曲单独生成。吉他和钢琴是估计声部，可能有串音或接近静音。点四轨可回到原来的混音。';
@@ -245,6 +311,7 @@
       }
       song.versions[key]={tracks:result,history:[]};
       switchTo(key);
+      if(key==='scnet')identify();
     }catch(error){
       ui('Note').textContent=signal.aborted?'已取消此次分离。原曲和已完成的分轨仍可用。':
         error.name==='RangeError'||error.name==='NotSupportedError'?'内存不足，请使用较短的录音。':
@@ -280,12 +347,13 @@
       }
       if(!Number.isFinite(peak)||peak>16)throw Error('录音中有异常采样值，请重新导出音频再试。');
       if(peak<1e-7)throw Error('没有检测到声音，请换一首歌曲。');
-      next={mix,name:file.name,versions:{},peak};
+      next={mix,name:file.name,versions:{},peak,candidates:[]};
     }catch(e){
       message(e.name==='Error'?e.message:'无法解码这份文件，请使用 WAV、MP3 或浏览器支持的音频。');
     }finally{decoding=false;old.inert=false;controls()}
     if(!next)return;
-    song=next;offset=0;model='';original=true;solo=-1;trim=1/Math.max(1,song.peak);
+    scan?.abort();scan=null;ui('Tags').hidden=true;
+    song=next;offset=0;model='';original=true;selected=[];trim=1/Math.max(1,song.peak);
     ui('Title').textContent=song.name;ui('Format').textContent=toTime(song.mix.duration)+' · 44.1 kHz · 双声道';
     ui('Seek').max=song.mix.duration;
     renderRows();controls();clock();updateMonitor();

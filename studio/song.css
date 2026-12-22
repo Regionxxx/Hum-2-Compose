@@ -36,13 +36,16 @@
 #songEditor .songNow span{color:#bcfa8c}
 .songMixTitle{margin:19px 0 12px;border-top:1px solid var(--line);padding-top:17px}
 .songMixTitle button,#songTracks button,#songCancel{font-size:13px;padding:6px 11px;border-radius:8px}
+.songMixTitle,.songNow{flex-wrap:wrap;gap:9px}
+#songDuo{color:var(--lime);border-color:#99fc5240}
 #songTracks{display:grid;gap:7px}
-.stemRow{display:grid;grid-template-columns:94px minmax(65px,1fr) minmax(110px,24%) 44px auto auto;gap:10px;align-items:center;background:#0b101874;padding:13px 12px;border-radius:10px;--tone:#95bcff}
+.stemRow{display:grid;grid-template-columns:88px minmax(60px,1fr) minmax(100px,23%) 43px repeat(3,auto);gap:9px;align-items:center;background:#0b101874;padding:13px 12px;border-radius:10px;--tone:#95bcff}
 .stemRow label{border-left:3px solid var(--tone);padding-left:9px;font-weight:600}
 .stemRow canvas{width:100%;height:36px}
 .stemRow input{width:100%;margin:0;accent-color:var(--tone);cursor:pointer}
 .stemLevel{text-align:right;font-size:13px}
-.stemRow.muted canvas{opacity:.28}
+.stemRow.selected{background:#b2fc7909;box-shadow:inset 0 0 0 1px #b2fc7942}
+.stemRow.muted:not(.selected) canvas,.stemRow.excluded canvas{opacity:.28}
 #songTracks .stemRow button:last-child[aria-pressed=true]{color:#ffb7aa;background:#f8777020;border-color:#ff967540}
 .songAssistant .head h2{color:#b2fc79}
 #songProgress{background:#0f151f90;border-radius:10px;padding:13px;margin-top:15px}
@@ -55,11 +58,20 @@
 #songRefine,#songRetry{width:100%;margin-top:15px;color:var(--lime);border-color:#99fc5240}
 .songGuide{border-top:1px solid var(--line);padding-top:16px;margin-top:20px;font-size:13px}
 .songGuide h3{margin:0 0 5px;color:#fff;font-size:14px}
+#songTags{border-top:1px solid var(--line);margin-top:18px;padding-top:16px}
+#songTags h3{font-size:15px;margin:0}
+#songCount{color:#bcfa8c}
+#songScanStatus{margin:7px 0 10px;line-height:1.65;font-size:13px;color:#c2cad7}
+#songCandidates{display:grid;gap:6px}
+#songCandidates button{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:8px;padding:8px 10px;font-size:13px;text-align:left}
+#songCandidates small{font-size:12px}
+#songCandidates span{font-variant-numeric:tabular-nums;color:#bcfa8c}
+#songScanAction{font-size:12px;padding:5px 10px;margin-top:6px}
 #songEditor footer{margin-top:13px}
 @media(max-width:1080px){
   .songGrid{gap:12px;grid-template-columns:minmax(0,1fr) 270px}
   .songDeck,.songAssistant{padding:15px}
-  .stemRow{grid-template-columns:83px minmax(90px,1fr) 40px auto auto;gap:7px}
+  .stemRow{grid-template-columns:83px minmax(90px,1fr) 40px repeat(3,auto);gap:7px}
   .stemRow canvas{display:none}
 }
 @media(max-width:870px){
@@ -79,8 +91,8 @@
   .songDeck,.songAssistant{padding:12px}
   .songTransport,#songEditor .songTransport button{font-size:13px}
   #songWave{height:62px;margin-top:12px}
-  .stemRow{grid-template-columns:1fr 1fr auto auto;gap:6px 10px;padding:11px}
-  .stemRow label{grid-column:1/3}
+  .stemRow{grid-template-columns:1fr auto auto auto;gap:6px;padding:10px 6px}
+  .stemRow label{font-size:13px;padding-left:5px}
   .stemRow input{grid-row:2;grid-column:1/4}
   .stemLevel{grid-row:2}
   #songEditor button,#songTracks button{padding:7px 9px}

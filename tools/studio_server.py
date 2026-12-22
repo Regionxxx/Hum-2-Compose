@@ -12,6 +12,7 @@ import numpy as np
 import onnxruntime as ort
 from humtrans.infer import analyze
 from stem_inference import StemService, LIMIT, ORDER
+from instrument_tags import InstrumentService, MIN_FRAMES, MAX_FRAMES
 
 ROOT = Path(__file__).resolve().parents[1]
 SPEC = json.loads((ROOT / 'tools/humtrans/models.json').read_text())['swift']
@@ -65,7 +66,9 @@ class Studio(BaseHTTPRequestHandler):
         data = path.read_bytes()
         if path.name == 'index.html':
             installed = ' '.join(m for m in ORDER if self.server.stems.installed(m))
-            data = data.replace(b'<main>', f'<main data-swift="local" data-stems="{installed}">'.encode(), 1)
+            tagging = self.server.tags.path.is_file()
+            main = f'<main data-swift="local" data-stems="{installed}" data-openmic="{int(tagging)}">'
+            data = data.replace(b'<main>', main.encode(), 1)
         self.reply(data, TYPES[path.suffix])
 
     def do_POST(self):
@@ -77,6 +80,25 @@ class Studio(BaseHTTPRequestHandler):
             size = int(self.headers.get('Content-Length', '0'))
         except ValueError:
             return self.send_error(400)
+        if self.path == '/instruments':
+            if size % 8 or not MIN_FRAMES * 8 <= size <= MAX_FRAMES * 8:
+                return self.send_error(400)
+            if not self.server.tags.path.is_file():
+                return self.send_error(503)
+            chunk = self.rfile.read(size)
+            if len(chunk) != size:
+                return self.send_error(400)
+            try:
+                result = self.server.tags.infer(chunk)
+                data = json.dumps(result, allow_nan=False).encode()
+            except (ImportError, FileNotFoundError):
+                return self.send_error(503)
+            except ValueError:
+                return self.send_error(422)
+            except Exception:
+                self.log_error('Instrument tagging failed')
+                return self.send_error(500)
+            return self.reply(data, 'application/json')
         if self.path.startswith('/stems/'):
             model = self.path[len('/stems/'):]
             if model not in ORDER:
@@ -133,6 +155,7 @@ def main():
         server.host = '127.0.0.1:' + str(server.server_port)
         server.model = model
         server.stems = StemService()
+        server.tags = InstrumentService(server.stems.root)
         url = 'http://' + server.host + '/'
         print('Hum 2 Compose  ' + url + '  (Ctrl+C to stop)', flush=True)
         if args.open:

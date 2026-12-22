@@ -5,6 +5,20 @@ const {rate,groups,slices,stitch,coefficients,render,peakGain,wav}=require('../s
 const settings=()=>groups.scnet.map(()=>({gain:1,muted:false}));
 const f=(...v)=>Float32Array.from(v);
 
+test('preview sums only the selected estimates and leaves export gains untouched',()=>{
+  const tracks=groups.htdemucs_6s.map(()=>({gain:1,muted:false}));
+  tracks[3]={gain:1.5,muted:true};
+  tracks[4].gain=.75;
+  const before=coefficients(tracks);
+  const pair=coefficients(tracks,[3,4]);
+  assert.deepEqual(pair,[0,0,0,0,1.5,.75,0]);
+  const sources=[1,.5,.25,-.25,.125,.25,.5].map(v=>f(v));
+  assert.equal(render(sources,pair,0,f(0))[0],.375);
+  assert.deepEqual(coefficients(tracks,[3,4,2]),[0,0,0,1,1.5,.75,0]);
+  assert.deepEqual(coefficients(tracks,[4,3],true),[1,0,0,0,0,0,0]);
+  assert.deepEqual(coefficients(tracks,[]),before);
+});
+
 test('the song editor and humming project have separate controls',()=>{
   const html=fs.readFileSync(require.resolve('../studio/index.html'),'utf8');
   const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);
@@ -46,8 +60,8 @@ test('unchanged mix equals source even when separated tracks have a residual',()
   assert.equal(mixed(),.25);
   tracks[2].gain=.25;
   assert.equal(mixed(),.15625);
-  assert.deepEqual(coefficients(tracks,-1,true),[1,0,0,0,0]);
-  assert.deepEqual(coefficients(tracks,0),[0,1.5,0,0,0]);
+  assert.deepEqual(coefficients(tracks,[],true),[1,0,0,0,0]);
+  assert.deepEqual(coefficients(tracks,[0]),[0,1.5,0,0,0]);
 });
 
 test('muting all but one is identical to solo on both models, all muted is silent',()=>{
@@ -56,7 +70,7 @@ test('muting all but one is identical to solo on both models, all muted is silen
     assert.ok(coefficients(tracks).every(v=>v===0));
     tracks.forEach((t,i)=>{
       t.muted=false;
-      assert.deepEqual(coefficients(tracks),coefficients(tracks,i));
+      assert.deepEqual(coefficients(tracks),coefficients(tracks,[i]));
       t.muted=true;
     });
   }

@@ -21,10 +21,13 @@ const StemMix=(()=>{
     }
     target.set(source.subarray(start-from+n),start+n);
   }
-  function coefficients(tracks,solo=-1,original=false){
+  function coefficients(tracks,selected=[],original=false){
     const out=new Array(tracks.length+1).fill(0);
     if(original){out[0]=1;return out}
-    if(solo!==-1){out[solo+1]=tracks[solo].gain;return out}
+    if(selected.length){
+      for(const i of selected)out[i+1]=tracks[i].gain;
+      return out;
+    }
     const values=tracks.map(t=>t.muted?0:t.gain);
     // Follow the second-highest fader for x - sum(stems). Moving just one fader
     // edits that source only. Leaving one active track gives exactly its solo.
