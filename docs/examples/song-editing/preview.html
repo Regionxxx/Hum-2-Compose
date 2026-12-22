@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>晚风 · 成曲编辑交互设计稿 | Hum 2 Compose</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--ink:#f1f4f6;--soft:#b3bdc7;--green:#b7f774;--line:#ffffff19;--aqua:#62e1c9;--blue:#95baff;--peach:#ffbf85}
+body{margin:0;background:radial-gradient(ellipse 48% 58% at 30% -10%,#15415e77,transparent),radial-gradient(ellipse 34% 50% at 67% -22%,#68338766,transparent),#0d1015;color:var(--ink);font:15px/1.6 "Segoe UI","Microsoft YaHei",sans-serif;min-height:100vh}
+header,main,footer{max-width:1250px;width:92%;margin:auto}
+header,footer,.row,.brand,.modes,.strip,.choice,.actions{display:flex;align-items:center;gap:10px}
+header,footer,.row,.strip{justify-content:space-between}
+header{padding:24px 0 18px;border-bottom:1px solid var(--line)}
+.brand{font-size:17px;font-weight:650;letter-spacing:-.3px}
+svg{vertical-align:middle}
+.brand svg{color:var(--green)}
+small,footer,.muted,a{color:var(--soft);font-size:13px}
+a{text-underline-offset:4px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(27px,4vw,36px);line-height:1.35;letter-spacing:.04em}
+h2{font-size:17px;font-weight:600}
+.title{margin:28px 0 22px;flex-wrap:wrap}
+.title p{margin-top:5px;color:var(--soft);font-size:14px}
+.badge{font-size:12px;color:#cbfaa3;background:#bbf87a12;padding:4px 10px;border:1px solid #b7f77444;border-radius:6px;vertical-align:middle;letter-spacing:0;font-weight:500}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:18px;align-items:start}
+section,aside{background:linear-gradient(125deg,#1a2029,#15181f 60%);border:1px solid var(--line);border-radius:18px;padding:23px}
+button,input{font:inherit;cursor:pointer}
+button{color:var(--ink);background:#ffffff09;border:1px solid var(--line);padding:8px 13px;border-radius:9px;transition:background .15s;font-size:14px}
+button:hover{background:#ffffff17}
+button[aria-pressed=true]{background:#abff7021;border-color:#aaff7a5c;color:#d6ffb7}
+button.primary{color:#17220c;background:var(--green);border-color:transparent;font-weight:650}
+button.primary:hover{background:#d0ffa1}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #a8d2ff;outline-offset:3px}
+#play{width:94px}
+.modes,.choice,.actions,.strip{flex-wrap:wrap}
+.modes button,.actions button{padding:7px 11px}
+#clock,.ticks{font-variant-numeric:tabular-nums;letter-spacing:.03em}
+#clock{color:#c3cbd5;font-size:14px}
+.ticks{display:flex;justify-content:space-between;font-size:11px;color:#aeb8c6}
+.timeline{margin:22px 0 4px;position:relative;height:98px;background:linear-gradient(90deg,#202732 25%,#1d242e 0 50%,#202732 0 75%,#1d242e 0);border-radius:9px;overflow:hidden}
+.timeline svg{width:100%;height:100%;padding:11px 0;display:block}
+#seek{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0}
+.timeline:focus-within{outline:2px solid var(--green)}
+#line{position:absolute;top:0;bottom:0;width:2px;background:white;left:27.5%;pointer-events:none;box-shadow:0 0 12px #b1d1ff}
+.now{font-size:14px;margin:10px 0 24px;color:#c9d2de;min-height:23px}
+#active{color:var(--green)}
+.group{border-top:1px solid var(--line);padding-top:18px}
+#tracks{margin-top:10px}
+.track{width:100%;display:grid;grid-template-columns:95px 1fr auto;align-items:center;gap:16px;text-align:left;margin-top:7px;background:#0a0c122f;border:1px solid transparent;padding:10px 12px}
+.track span:first-child{border-left:3px solid var(--tone);padding-left:12px}
+.track svg{width:100%;height:34px}
+.track span:last-child{font-size:13px;color:#dbe0eb}
+aside h2,.accent{color:var(--green)}
+.bubble{background:#272f3d;border-radius:15px 15px 3px 15px;padding:12px 15px;margin:16px 0 17px 18px}
+#detail{min-height:77px;font-size:14px;color:#d9e0e8}
+.choice{margin:14px 0}
+.choice span{font-size:13px;color:#ffe0b9;background:#ffb77813;border:1px solid #ffb7782b;padding:4px 10px;border-radius:7px}
+.assist{margin-top:22px;border-top:1px solid var(--line);padding-top:18px}
+.assist p{font-size:14px;margin:8px 0 12px;color:#c3ccd8}
+#fallback{color:#f6c798;margin-top:10px}
+footer{flex-wrap:wrap;padding:18px 0 30px}
+@media(max-width:1050px){.grid{grid-template-columns:minmax(0,1fr) 302px;gap:12px}section,aside{padding:18px}.track{gap:8px;grid-template-columns:82px 1fr auto}}
+@media(max-width:850px){.grid{grid-template-columns:minmax(0,1fr)}.title{margin:18px 0 14px}.title p{font-size:13px}#detail{min-height:0}.timeline{height:74px;margin-top:16px}.now{margin-bottom:14px}.group{padding-top:12px}header{padding:18px 0 12px}.title small{font-size:12px}}
+@media(max-width:520px){.modes,.actions{gap:6px}.brand{font-size:15px}.row{flex-wrap:wrap}.track{padding:8px}.actions button,.modes button{font-size:13px;padding:8px 10px}section,aside{padding:15px}.track span:first-child{padding-left:7px}.ticks{font-size:10px}#clock{font-size:13px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><svg width="27" height="28" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none" stroke-linecap="round" stroke-width="2.6"><path d="M2 10v4 M7 6v12 M12 3v18 M17 7v10 M22 10v4"/></svg>Hum 2 Compose</div>
+  <a href="../../13-song-editing.md">查看设计文档 ↗</a>
+</header>
+<main>
+  <div class="row title">
+    <div>
+      <h1>晚风 <span class="badge">成曲编辑 · 交互设计稿</span></h1>
+      <p>用预先制作的音轨体验操作。这里没有运行自动识别或分离模型。</p>
+    </div>
+    <small>AI 合成演唱 · 绮萱 · DiffSinger</small>
+  </div>
+  <div class="grid">
+    <section aria-label="试听台">
+      <div class="strip">
+        <div class="row">
+          <button class="primary" id="play">▶ 播放</button>
+          <span id="clock">0:02.2 / 0:08</span>
+        </div>
+        <div class="modes">
+          <button id="start">从头听</button>
+          <button id="lineStart">回到唱句</button>
+          <button id="loop" aria-pressed="false">循环</button>
+        </div>
+      </div>
+      <div class="timeline">
+        <div id="wave" style="height:100%"></div><div id="line"></div>
+        <input type="range" min="0" max="8" step=".01" value="2.2" aria-label="试听进度（秒）" id="seek">
+      </div>
+      <div class="ticks"><span>0:00</span><span>0:02</span><span>0:04</span><span>0:06</span><span>0:08</span></div>
+      <div class="now" aria-live="polite">当前试听　<strong id="active">晚风 · 原合奏</strong></div>
+      <div class="modes">
+        <button data-source="mix">听原合奏</button>
+        <button data-source="vocal">只听人声</button>
+        <button data-source="back">去掉人声</button>
+      </div>
+      <p id="fallback" role="alert" hidden>当前环境无法播放。请用本地浏览器打开完整示例，或<a id="raw" href="../chinese-lyrics/qixuan/a-legato-mix.wav">直接听音频</a>。</p>
+      <div style="height:24px"></div>
+      <div class="row group">
+        <h2>可独立试听的轨道</h2>
+        <small id="count">人声 + 伴奏组</small>
+      </div>
+      <div id="tracks"></div>
+      <div class="assist">
+        <div class="row"><h2>同一句旋律的三种版本</h2><small>预制样例</small></div>
+        <p id="compare">对比原唱、同一旋律的电钢琴导唱，以及保留伴奏换成新词的版本。</p>
+        <div class="modes">
+          <button data-source="mix">晚风 · 原词</button>
+          <button data-source="piano">电钢琴 · 独奏</button>
+          <button data-source="new">哈基米 · 新词</button>
+        </div>
+      </div>
+    </section>
+    <aside>
+      <h2>✧　编辑助手</h2>
+      <p class="bubble">跟着人声一起响的拨弦声是什么？我想单独听听。</p>
+      <h2 style="color:inherit;font-size:15px">可能听到的声音</h2>
+      <div class="choice"><span>吉他</span><span>贝斯</span><span>鼓</span></div>
+      <p id="detail" aria-live="polite"></p>
+      <div class="actions" id="steps"></div>
+      <div class="assist">
+        <h2>听听差别</h2>
+        <p>先点「去掉人声」，再尝试细分。找到那串拨弦声后，点「听原合奏」，听听它在歌里的位置。</p>
+        <p>切换时沿用播放位置。想反复比较同一句，点「回到唱句」。</p>
+      </div>
+      <a href="../chinese-lyrics/qixuan/listen.html">打开原有分轨混音页，试调音量 ↗</a>
+    </aside>
+  </div>
+</main>
+<footer>
+  <span>8 秒片段　·　96 BPM　·　试听模式，操作不会保存</span>
+  <a href="../chinese-lyrics/qixuan/README.md">样例来源与演唱说明 ↗</a>
+</footer>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const sing='../chinese-lyrics/qixuan/', part='../arrangement-ab/stems/';
+const clips={
+  mix:['晚风 · 原合奏',sing+'a-legato-mix.wav','#b7f774'],
+  vocal:['人声',sing+'a-legato-vocal.wav','#95baff'],
+  back:['伴奏组',sing+'backing.wav','#65d6c2'],
+  guitar:['尼龙吉他',part+'nylon-guitar.wav','#ffbe82'],
+  bass:['电贝斯',part+'electric-bass.wav','#65d6c2'],
+  drums:['鼓组',part+'drums.wav','#d4a7ff'],
+  piano:['电钢琴 · 导唱独奏',sing+'guide.wav','#f7d489'],
+  new:['哈基米 · 新词合奏',sing+'b-legato-mix.wav','#f7acca']
+};
+// Peak envelopes from the existing WAV files, scaled independently for display.
+const peaks={"mix":[58,59,54,51,49,48,46,45,43,42,39,38,37,36,35,54,51,50,48,45,45,43,42,41,40,39,38,37,37,35,35,49,48,45,42,41,39,38,37,35,34,33,32,31,30,29,48,44,43,42,36,35,34,29,28,28,27,26,23,20,24,66,91,70,69,68,72,73,71,70,67,60,59,52,52,50,62,77,70,65,61,55,49,43,71,82,69,72,71,69,71,71,93,79,67,69,69,64,59,58,66,57,66,53,60,50,49,73,76,60,67,56,53,50,47,62,58,56,53,49,47,40,72,77,77,81,81,79,73,70,75,73,72,72,67,74,64,64,79,71,64,61,45,41,37,66,74,66,66,73,76,71,67,95,83,83,84,72,78,69,67,67,56,56,55,53,51,49,67,76,72,60,63,50,29,34,66,67,69,62,55,62,56,26,4,2,2,0,0,0,0,0,0,0,0,0],"vocal":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,4,3,38,68,74,73,81,85,93,95,93,78,58,41,35,32,27,31,76,77,72,65,63,68,70,53,77,73,68,64,73,80,79,78,74,73,75,74,69,63,56,48,46,48,49,44,46,40,32,67,77,84,81,84,81,78,66,57,49,48,42,30,29,38,55,72,86,93,94,92,89,94,85,83,80,79,76,83,74,71,82,78,74,70,22,37,34,31,46,65,68,75,81,88,91,95,94,87,90,92,83,78,75,66,46,37,33,29,32,39,62,89,90,90,88,70,15,22,69,75,76,74,70,70,68,44,7,5,3,0,0,0,0,0,0,0,0,0],"back":[71,72,66,62,60,58,57,55,52,51,48,47,45,44,43,67,62,61,58,56,55,52,51,50,50,48,47,46,45,43,42,60,58,56,52,50,47,47,45,43,42,41,39,38,37,36,59,54,52,51,44,42,41,36,34,35,33,32,28,24,21,75,92,70,69,65,62,60,58,83,76,71,67,64,61,59,59,74,70,68,58,60,42,45,75,90,79,80,75,63,64,71,95,77,66,65,64,61,59,78,71,70,68,64,64,54,55,83,80,59,53,48,41,38,41,71,67,60,58,58,56,44,90,90,81,74,68,65,59,58,77,77,73,69,67,63,60,59,84,70,70,65,54,47,40,80,90,73,73,72,69,69,49,95,77,81,81,71,70,61,60,76,72,65,66,63,58,54,86,74,68,57,46,41,37,40,72,70,64,69,54,60,49,21,0,0,0,0,0,0,0,0,0,0,0,0],"new":[63,64,59,55,53,52,51,49,47,45,43,42,40,39,38,59,56,54,52,50,49,47,46,45,44,43,42,41,40,39,38,53,52,50,46,44,42,42,40,38,37,36,35,34,33,32,53,48,46,45,39,38,37,32,31,31,29,28,25,22,24,72,91,79,78,75,76,73,74,82,76,75,60,58,57,56,65,76,70,71,71,59,52,55,77,94,80,81,70,74,65,73,88,72,80,82,77,75,74,88,77,81,70,72,64,58,56,80,76,72,72,74,74,71,69,88,87,81,65,57,52,42,77,92,88,86,85,81,77,76,89,90,89,79,73,56,54,71,92,75,70,64,50,49,41,65,83,79,79,73,73,65,60,95,79,87,87,78,82,75,78,82,88,73,72,57,52,48,85,73,58,60,52,47,46,42,82,83,78,72,68,62,55,28,5,1,1,0,0,0,0,0,0,0,0,0],"piano":[85,80,78,77,71,67,65,59,57,55,51,49,46,43,41,38,35,34,32,30,30,29,28,28,28,28,28,28,28,28,29,29,28,28,28,28,27,26,26,25,23,20,17,14,12,27,56,60,58,57,52,49,47,66,74,66,63,60,59,56,53,88,83,85,82,77,71,68,62,61,57,55,51,48,46,43,75,78,69,67,63,54,48,46,89,90,78,75,70,69,66,61,56,54,51,47,44,42,40,39,38,37,36,36,36,36,32,93,95,90,82,74,71,66,60,54,50,44,40,40,38,37,81,88,86,79,72,66,61,56,52,49,45,41,38,36,35,62,75,74,66,62,59,57,55,81,85,74,72,65,58,51,49,47,43,39,36,33,30,29,27,26,25,24,23,23,20,18,64,64,63,63,62,58,57,52,72,69,65,59,57,55,49,34,0,0,0,0,0,0,0,0,0,0,0,0],"guitar":[70,68,63,59,57,53,50,47,44,42,40,38,35,34,33,70,65,62,61,58,56,52,49,48,46,44,42,41,39,38,35,74,68,66,62,58,54,52,50,48,45,44,41,39,37,35,68,59,60,56,53,47,43,38,37,34,32,31,29,28,27,72,73,64,59,55,54,51,50,80,76,71,68,65,61,59,68,78,67,77,54,67,59,57,81,88,95,82,70,72,62,61,86,79,70,70,65,62,56,76,70,64,66,64,57,47,46,72,72,67,66,61,53,49,54,73,70,63,57,58,57,45,79,79,72,64,60,58,53,51,71,70,67,66,64,60,56,55,76,79,72,65,63,57,50,79,88,86,81,76,74,69,61,74,79,75,68,67,63,55,47,69,65,65,62,55,50,44,77,76,71,67,62,54,48,53,71,67,65,64,59,56,53,28,0,0,0,0,0,0,0,0,0,0,0,0],"bass":[90,90,89,86,84,83,82,80,78,77,75,74,72,71,70,69,67,66,65,64,63,62,61,60,59,58,57,56,55,54,53,52,51,50,50,49,48,47,47,46,45,44,44,43,42,42,41,40,40,39,38,38,37,37,36,35,35,34,29,17,10,90,94,93,91,89,86,84,83,81,80,78,77,75,74,73,71,70,69,68,66,60,35,21,80,83,82,81,79,76,75,52,95,95,92,88,86,83,81,80,78,77,76,74,73,71,70,69,68,51,30,18,10,6,4,72,73,72,70,68,67,56,82,91,94,93,90,87,86,85,83,81,80,79,77,76,74,73,72,70,69,68,67,44,25,69,83,83,80,79,77,75,57,87,93,90,88,86,85,83,81,80,79,78,76,75,73,72,70,69,59,36,21,13,8,6,70,73,72,70,69,67,66,32,0,0,0,0,0,0,0,0,0,0,0,0],"drums":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,94,70,46,33,25,22,15,11,49,32,18,10,6,6,5,58,92,39,23,15,8,6,6,82,71,43,29,22,19,13,89,87,58,42,28,20,15,13,45,52,29,16,8,6,6,5,91,58,33,17,12,7,6,6,48,31,17,9,6,4,4,95,80,55,38,25,22,15,14,45,35,19,12,7,6,6,30,82,44,25,15,12,7,6,78,75,51,34,22,19,13,12,86,63,42,28,22,19,13,11,51,38,16,9,6,6,5,85,79,36,19,12,8,7,5,77,65,39,26,20,17,13,8,0,0,0,0,0,0,0,0,0,0,0,0]};
+function wave(id){
+  const path=peaks[id].map((n,i)=>'M'+(i*4+2)+' '+(100-n)+'v'+Math.max(2,n*2)).join(' ');
+  return '<svg aria-hidden="true" viewBox="0 0 784 200" preserveAspectRatio="none"><path stroke="'+clips[id][2]+'" stroke-width="2.8" d="'+path+'"/></svg>';
+}
+let active='mix',offset=2.2,playing=false,looping=false,frame,request=0;
+const audio={};
+for(const [id,clip] of Object.entries(clips)){
+  const player=new Audio();
+  player.preload='auto';
+  player.src=clip[1];
+  player.volume=id==='mix'||id==='new'?1:.707;
+  audio[id]=player;
+  player.onended=()=>{if(id===active&&playing)finish()};
+  player.onerror=()=>{if(id===active)failed()};
+}
+const excerpt=id=>clips[id][1].startsWith(part);
+const start=id=>excerpt(id)?7.5:0;
+const duration=id=>excerpt(id)?7.5:8;
+function mark(el,on){el.setAttribute('aria-pressed',String(on))}
+function paint(){
+  $('play').textContent=playing?'Ⅱ 暂停':'▶ 播放';
+  $('seek').value=offset;
+  $('line').style.left=100*offset/8+'%';
+  const secs=(Math.floor(offset*10)/10).toFixed(1).padStart(4,'0');
+  $('clock').textContent='0:'+secs+' / 0:08';
+}
+function showSource(){
+  $('active').textContent=clips[active][0]+(excerpt(active)?' · 7.5 秒原轨选段':'');
+  $('raw').href=clips[active][1];
+  $('wave').innerHTML=wave(active);
+  document.querySelectorAll('[data-source]').forEach(b=>mark(b,b.dataset.source===active));
+  $('seek').style.width=100*duration(active)/8+'%';
+  $('seek').max=duration(active);
+  paint();
+}
+function failed(){
+  pause();
+  $('fallback').hidden=false;
+}
+function pause(){
+  request++;
+  cancelAnimationFrame(frame);
+  playing=false;
+  audio[active].pause();
+  paint();
+}
+function finish(){
+  pause();
+  offset=0;
+  paint();
+  if(looping)play();
+}
+function tick(){
+  if(!playing)return;
+  const t=audio[active].currentTime-start(active);
+  if(t>=duration(active)){finish();return}
+  offset=Math.max(0,t);
+  paint();
+  frame=requestAnimationFrame(tick);
+}
+function play(){
+  const a=audio[active],serial=++request;
+  $('fallback').hidden=true;
+  if(offset>=duration(active)-.02)offset=0;
+  try{
+    a.currentTime=offset+start(active);
+    playing=true;
+    paint();
+    a.play().then(()=>{
+      if(serial!==request)return;
+      tick();
+    }).catch(()=>{if(serial===request)failed()});
+  }catch(e){failed()}
+}
+function select(id,t=offset){
+  pause();
+  active=id;
+  offset=Math.min(t,duration(active));
+  showSource();
+  play();
+}
+$('play').onclick=()=>playing?pause():play();
+$('start').onclick=()=>select(active,0);
+$('lineStart').onclick=()=>select(active,2.2);
+$('loop').onclick=()=>{looping=!looping;mark($('loop'),looping)};
+$('seek').oninput=e=>{
+  offset=Math.min(duration(active),Number(e.target.value));
+  audio[active].currentTime=start(active)+offset;
+  paint();
+};
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-source]');
+  if(b)select(b.dataset.source);
+});
+function state(mode){
+  const split=mode==='split',trial=mode==='trial',failed=mode==='failed';
+  const ids=split?['vocal','guitar','bass','drums']:['vocal','back'];
+  $('count').textContent=split?'人声 + 3 件乐器':'人声 + 伴奏组';
+  $('tracks').innerHTML=ids.map(id=>
+    '<button class="track" data-source="'+id+'" style="--tone:'+clips[id][2]+'"><span>'+clips[id][0]+'</span>'+wave(id)+'<span>▷ 独听</span></button>'
+  ).join('');
+  const controls=$('steps');
+  controls.replaceChildren();
+  function action(label,cb,primary=false){
+    const button=document.createElement('button');
+    button.textContent=label;
+    if(primary)button.className='primary';
+    button.onclick=cb;
+    controls.append(button);
+  }
+  if(split){
+    $('detail').textContent='已采用示例分轨。现在可以逐个听吉他、贝斯和鼓。撤销后回到原伴奏组。';
+    action('听吉他',()=>select('guitar'),true);
+    action('撤销细分',()=>{state('group');select('back')});
+  }else if(trial){
+    $('detail').textContent='已切到预制的吉他独轨。是你想找的声音吗？采用后，吉他、贝斯和鼓会分别列出。';
+    action('采用细分',()=>state('split'),true);
+    action('保留原组',()=>{state('group');select('back')});
+    action('模拟没拆干净',()=>{state('failed');select('back')});
+  }else{
+    $('detail').textContent=failed?
+      '模拟细分失败。如果吉他里还混着鼓声，就保留原伴奏组。仍然可以听整组或换个方法重试。':
+      '像是吉他。现在它和贝斯、鼓共用一条伴奏，调低整组会影响三件乐器。试试把吉他单独列出来。';
+    action(failed?'重试细分（示意）':'尝试细分（示意）',()=>{state('trial');select('guitar')},true);
+    action('听所在组',()=>select('back'));
+  }
+  showSource();
+}
+state('group');
+</script>
+</body>
+</html>
