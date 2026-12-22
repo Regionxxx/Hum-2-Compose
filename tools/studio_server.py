@@ -1,4 +1,4 @@
-"""Serve only the studio and local SwiftF0 inference on IPv4 loopback."""
+"""Serve the studio and local inference on IPv4 loopback."""
 import argparse
 from hashlib import sha256
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -11,6 +11,7 @@ import webbrowser
 import numpy as np
 import onnxruntime as ort
 from humtrans.infer import analyze
+from stem_inference import StemService, LIMIT, ORDER
 
 ROOT = Path(__file__).resolve().parents[1]
 SPEC = json.loads((ROOT / 'tools/humtrans/models.json').read_text())['swift']
@@ -47,12 +48,15 @@ class Studio(BaseHTTPRequestHandler):
 
     def reply(self, data, mime):
         self.send_response(200)
-        self.send_header('Content-Type', mime + '; charset=utf-8')
+        self.send_header('Content-Type', mime if mime.startswith('application/octet') else mime + '; charset=utf-8')
         self.send_header('Content-Length', str(len(data)))
         self.send_header('Cache-Control', 'no-store')
         self.send_header('X-Frame-Options', 'DENY')
         self.end_headers()
-        self.wfile.write(data)
+        try:
+            self.wfile.write(data)
+        except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
+            pass  # The user cancelled the current chunk.
 
     def do_GET(self):
         path = FILES.get('index.html' if self.path == '/' else self.path[1:])
@@ -60,11 +64,12 @@ class Studio(BaseHTTPRequestHandler):
             return self.send_error(404)
         data = path.read_bytes()
         if path.name == 'index.html':
-            data = data.replace(b'<main>', b'<main data-swift="local">', 1)
+            installed = ' '.join(m for m in ORDER if self.server.stems.installed(m))
+            data = data.replace(b'<main>', f'<main data-swift="local" data-stems="{installed}">'.encode(), 1)
         self.reply(data, TYPES[path.suffix])
 
     def do_POST(self):
-        if (not self.valid_host() or self.path != '/swift' or
+        if (not self.valid_host() or
                 self.headers.get('Origin') != 'http://' + self.server.host or
                 self.headers.get('Content-Type') != 'application/octet-stream'):
             return self.send_error(403)
@@ -72,6 +77,29 @@ class Studio(BaseHTTPRequestHandler):
             size = int(self.headers.get('Content-Length', '0'))
         except ValueError:
             return self.send_error(400)
+        if self.path.startswith('/stems/'):
+            model = self.path[len('/stems/'):]
+            if model not in ORDER:
+                return self.send_error(404)
+            if not self.server.stems.installed(model):
+                return self.send_error(503)
+            if size % 8 or not 22050 * 8 <= size <= LIMIT * 8:
+                return self.send_error(400)
+            chunk = self.rfile.read(size)
+            if len(chunk) != size:
+                return self.send_error(400)
+            try:
+                result = self.server.stems.infer(model, chunk)
+            except (ImportError, FileNotFoundError):
+                return self.send_error(503)
+            except ValueError:
+                return self.send_error(422)
+            except Exception:
+                self.log_error('Separation failed for %s', model)
+                return self.send_error(500)
+            return self.reply(result, 'application/octet-stream')
+        if self.path != '/swift':
+            return self.send_error(404)
         if size % 4 or not 4410 * 4 <= size <= 1323044 * 4:
             return self.send_error(400)
         data = self.rfile.read(size)
@@ -91,10 +119,20 @@ def main():
     parser.add_argument('--open', action='store_true', help='Open the default browser')
     parser.add_argument('--port', type=int, default=8765)
     args = parser.parse_args()
+    if args.open and args.port:
+        url = f'http://127.0.0.1:{args.port}/'
+        try:
+            with urlopen(url, timeout=2) as existing:
+                if b'id="songEditor"' in existing.read(100_000):
+                    webbrowser.open(url)
+                    return
+        except OSError:
+            pass
     model = load_model(args.model, args.download)
     with ThreadingHTTPServer(('127.0.0.1', args.port), Studio) as server:
         server.host = '127.0.0.1:' + str(server.server_port)
         server.model = model
+        server.stems = StemService()
         url = 'http://' + server.host + '/'
         print('Hum 2 Compose  ' + url + '  (Ctrl+C to stop)', flush=True)
         if args.open:

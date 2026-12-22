@@ -22,35 +22,9 @@ def checked(path, prefix):
 
 
 def engine(model):
-    if model in ('htdemucs', 'htdemucs_6s'):
-        from demucs.apply import apply_model
-        from demucs.states import load_model
-        key = '955717e8-8726e21a' if model == 'htdemucs' else '5c90dfd2-34c22ccb'
-        net = load_model(checked(key+'.th', key.split('-')[1])).eval()
-
-        def demucs(x):
-            mono = x.mean(0)
-            norm = (x-mono.mean()) / mono.std()
-            y = apply_model(net, norm[None], shifts=0, split=True, overlap=0.25)[0]
-            return y*mono.std()+mono.mean()
-        return net.sources, demucs
-    if model == 'scnet':
-        import yaml
-        for file in ('scnet/scnet.py', 'scnet/separation.py', 'config_musdb18_scnet.yaml'):
-            checked(file, '')
-        from scnet.scnet import SCNet
-        config = Path('config_musdb18_scnet.yaml').read_text(encoding='utf8')
-        params = yaml.safe_load(config.split('training:')[0])['model']
-        net = SCNet(**params)
-        weights = checked('scnet_checkpoint_musdb18.ckpt', '1bc0d1abb20bfdf966dcd07637bafd03e4bc13653d09ef18bc9b3e342eafe2aa')
-        net.load_state_dict(torch.load(weights, map_location='cpu', weights_only=True))
-        net.eval()
-
-        def scnet(x):
-            mono = x.mean(0)
-            norm = (x-mono.mean()) / mono.std()
-            return net(norm[None])[0]*mono.std()+mono.mean()
-        return params['sources'], scnet
+    import backends
+    if model in backends.FILES:
+        return backends.engine(model)
     if model == 'umxhq':
         import openunmix
         hashes = ['9619578f','8d85a5bd','b52fbbf7','b62c91ce']

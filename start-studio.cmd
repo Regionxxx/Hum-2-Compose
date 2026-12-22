@@ -1,5 +1,11 @@
 @echo off
+setlocal
 cd /d "%~dp0"
+call setup-separation.cmd || goto humming
+"models\studio-env\Scripts\python.exe" tools\studio_server.py --download --open || goto failed
+exit /b 0
+:humming
+echo Starting the humming studio without separation.
 if not exist ".venv\Scripts\python.exe" (
   py -3.12 -m venv --without-pip .venv || goto failed
 )

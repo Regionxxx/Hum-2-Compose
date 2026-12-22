@@ -25,7 +25,7 @@ def get(name, meta, verify):
         raise FileNotFoundError(name)
     path.parent.mkdir(exist_ok=True,parents=True)
     request=Request(meta['url'],headers={'User-Agent':'Hum-2-Compose separation experiment',
-                                       'Accept':'application/vnd.github.raw+json' if name.endswith('.py') else '*/*'})
+                                       'Accept':'application/vnd.github.raw+json' if path.suffix=='.py' else '*/*'})
     tmp=path.with_name(path.name+'.download')
     for i in range(3):
         try:

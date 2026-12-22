@@ -1,0 +1,93 @@
+#splitOpen{color:var(--lime);background:#99fc5210;border-color:#99fc5240}
+#songEditor{min-height:100dvh;background:radial-gradient(ellipse 55% 380px at 15% 0,#142a3799,transparent),radial-gradient(ellipse 40% 480px at 80% -15%,#47316b55,transparent),#0b0d11;isolation:isolate}
+#songEditor header,#songStudio,#songStatus{width:min(1290px,93%);margin:auto}
+#songEditor header{padding:20px 0;border-bottom:1px solid var(--line)}
+#songEditor header strong{margin-left:7px}
+#songLanding{position:relative;text-align:center;padding:clamp(55px,12vh,142px) 4% 15px}
+.songGlow{position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse 30% 220px at 57% 14%,#7558fb61,transparent),radial-gradient(ellipse 36% 280px at 42% 15%,#098cc18c,transparent)}
+#songLanding>p{font-size:16px;margin:10px auto 28px;letter-spacing:1px}
+#songDrop{width:min(700px,100%);border:1px dashed #9ab3cd75;border-radius:24px;padding:44px 18px 34px;margin:auto;background:linear-gradient(115deg,#1a2630dc,#242534bb 60%,#2d2326cc);box-shadow:0 20px 80px #0003}
+#songDrop.drag{border-color:var(--lime);background:#21341d}
+.songGlyph{display:inline-flex;padding:14px;color:var(--lime);border-radius:16px;background:#a7f07d0d;margin-bottom:16px}
+.songGlyph svg{width:46px;height:46px}
+#songDrop h2{font-size:23px}
+#songDrop p{color:#bfc7d2;margin:8px 0}
+#songChoose{margin:26px auto 16px;padding:13px 28px;font-size:16px}
+#songSetup a{color:var(--lime)}
+#songSetup,#songStatus{color:#ffcd9e;line-height:1.75}
+#songStatus{text-align:center;padding:12px 8px}
+#songEditor .songTitle{margin:26px 0 20px}
+.songTitle h2{font-size:26px;overflow-wrap:anywhere}
+.songTitle>div{min-width:0}
+#songExport{padding:11px 19px}
+.songGrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(274px,315px);gap:18px;align-items:start}
+.songDeck,.songAssistant{padding:22px;background:linear-gradient(126deg,#1c222b,#171a21 65%);border:1px solid var(--line);border-radius:18px;min-width:0}
+#songEditor button{transition:background .14s,color .14s,border-color .14s;font-weight:500}
+#songEditor .filled{font-weight:650}
+.songTransport{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.songTransport .row{margin-left:auto}
+#songPlay{min-width:93px}
+#songClock,.stemLevel{font-variant-numeric:tabular-nums;color:#c2cad7}
+#songWave{height:90px;margin:17px 0 10px;position:relative;overflow:hidden;background:repeating-linear-gradient(90deg,#ffffff09,#ffffff09 1px,transparent 1px,transparent 12.5%),#10141a;border-radius:10px}
+#songWave canvas{width:100%;height:100%;display:block}
+#songWave i{position:absolute;top:0;bottom:0;width:2px;background:#eff8ff;box-shadow:0 0 11px #fff9;left:0}
+#songWave input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+#songWave:focus-within{outline:2px solid var(--lime)}
+#songEditor .songNow span{color:#bcfa8c}
+.songMixTitle{margin:19px 0 12px;border-top:1px solid var(--line);padding-top:17px}
+.songMixTitle button,#songTracks button,#songCancel{font-size:13px;padding:6px 11px;border-radius:8px}
+#songTracks{display:grid;gap:7px}
+.stemRow{display:grid;grid-template-columns:94px minmax(65px,1fr) minmax(110px,24%) 44px auto auto;gap:10px;align-items:center;background:#0b101874;padding:13px 12px;border-radius:10px;--tone:#95bcff}
+.stemRow label{border-left:3px solid var(--tone);padding-left:9px;font-weight:600}
+.stemRow canvas{width:100%;height:36px}
+.stemRow input{width:100%;margin:0;accent-color:var(--tone);cursor:pointer}
+.stemLevel{text-align:right;font-size:13px}
+.stemRow.muted canvas{opacity:.28}
+#songTracks .stemRow button:last-child[aria-pressed=true]{color:#ffb7aa;background:#f8777020;border-color:#ff967540}
+.songAssistant .head h2{color:#b2fc79}
+#songProgress{background:#0f151f90;border-radius:10px;padding:13px;margin-top:15px}
+#songMeter{display:block;width:100%;height:8px;margin:14px 0 8px;accent-color:var(--lime)}
+#songVersions{display:grid;gap:9px;margin:18px 0}
+#songVersions button{display:block;text-align:left;padding:12px 14px}
+#songVersions small{display:block;font-weight:400;margin-top:3px}
+#songVersions button[aria-pressed=true] small{color:#b7d5ae}
+#songNote,.songGuide{font-size:14px;color:#c8cede;line-height:1.8}
+#songRefine,#songRetry{width:100%;margin-top:15px;color:var(--lime);border-color:#99fc5240}
+.songGuide{border-top:1px solid var(--line);padding-top:16px;margin-top:20px;font-size:13px}
+.songGuide h3{margin:0 0 5px;color:#fff;font-size:14px}
+#songEditor footer{margin-top:13px}
+@media(max-width:1080px){
+  .songGrid{gap:12px;grid-template-columns:minmax(0,1fr) 270px}
+  .songDeck,.songAssistant{padding:15px}
+  .stemRow{grid-template-columns:83px minmax(90px,1fr) 40px auto auto;gap:7px}
+  .stemRow canvas{display:none}
+}
+@media(max-width:870px){
+  .songGrid{grid-template-columns:minmax(0,1fr)}
+  #songVersions{grid-template-columns:1fr 1fr}
+  .songAssistant.running{grid-row:1}
+  .songAssistant.running .songGuide{display:none}
+  .songTransport .row{margin-left:0}
+}
+@media(max-width:560px){
+  #songEditor header{padding:14px 0}
+  #songEditor header strong{font-size:15px;margin:0}
+  #songEditor header .badge{display:none}
+  #songEditor .songTitle{margin:16px 0}
+  .songTitle h2{font-size:20px}
+  #songEditor .row{gap:6px}
+  .songDeck,.songAssistant{padding:12px}
+  .songTransport,#songEditor .songTransport button{font-size:13px}
+  #songWave{height:62px;margin-top:12px}
+  .stemRow{grid-template-columns:1fr 1fr auto auto;gap:6px 10px;padding:11px}
+  .stemRow label{grid-column:1/3}
+  .stemRow input{grid-row:2;grid-column:1/4}
+  .stemLevel{grid-row:2}
+  #songEditor button,#songTracks button{padding:7px 9px}
+  #songEditor .filled{padding:10px 14px}
+  #songLanding h1{font-size:27px}
+  #songLanding>p{font-size:14px}
+  #songVersions button{padding:9px}
+  #songVersions small{font-size:12px}
+  #rail button{width:16%}
+}

@@ -2,14 +2,16 @@
 <html lang="zh-CN">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Hum 2 Compose · 哼唱创作</title>
+<title>Hum 2 Compose · 歌曲分轨与哼唱创作</title>
 <link rel="stylesheet" href="studio.css">
+<link rel="stylesheet" href="song.css">
 <main>
 <div id="home">
   <div class="aura"></div><canvas id="ribbon" aria-hidden="true"></canvas>
   <nav id="rail">
     <div class="logo" data-icon="wave"></div>
     <button id="homeTop" data-icon="home" class="current">首页</button>
+    <button id="splitNav" data-icon="wave">分轨</button>
     <button id="goCreate" data-icon="plus">创作</button>
     <button id="goLibrary" data-icon="keys">音色库</button>
     <button id="goRecent" data-icon="folder">项目</button>
@@ -22,7 +24,8 @@
       <p>哼唱转音符，随心切换乐器演奏</p>
       <div class="composer">
         <div class="row source">
-          <button id="upload" data-icon="upload">导入音频</button>
+          <button id="splitOpen" data-icon="wave">歌曲分轨</button>
+          <button id="upload" data-icon="upload">导入哼唱</button>
           <button id="demo" data-icon="wave">体验示例</button>
           <input id="file" type="file" hidden accept="audio/*,.wav,.mp3,.m4a,.webm">
           <span id="capture" role="status"></span>
@@ -44,6 +47,71 @@
       <div id="projects" class="projectList"></div>
     </div>
   </div>
+</div>
+<div id="songEditor" hidden>
+  <header>
+    <div class="row"><button id="songHome" data-icon="home">首页</button><strong>Hum <em>2</em> Compose</strong></div>
+    <div class="row"><span class="badge"><i></i> 本机分轨</span><button id="songReplace" data-icon="upload" hidden>换一首</button></div>
+  </header>
+  <div id="songLanding">
+    <div class="songGlow"></div>
+    <h1>听见每一个声部</h1>
+    <p>导入一首歌，分开听人声、鼓组、贝斯和其他伴奏</p>
+    <div id="songDrop">
+      <div class="songGlyph" data-icon="wave"></div>
+      <h2>把歌曲拖到这里</h2>
+      <p>WAV、MP3、FLAC 等浏览器支持的格式 · 最长 10 分钟</p>
+      <button class="filled" id="songChoose" data-icon="upload">导入歌曲并分轨</button>
+      <small>SCNet 先分四轨，可选 Demucs 细分吉他与钢琴</small>
+    </div>
+    <p id="songSetup" hidden></p>
+  </div>
+  <input type="file" hidden id="songFile" accept="audio/*,.wav,.flac,.mp3,.m4a,.ogg,.webm">
+  <div id="songStudio" hidden>
+    <div class="head songTitle">
+      <div><h2 id="songTitle"></h2><small id="songFormat"></small></div>
+      <button class="filled" id="songExport" data-icon="download">导出合奏 WAV</button>
+    </div>
+    <div class="songGrid">
+      <div class="songDeck">
+        <div class="songTransport">
+          <button id="songPlay" class="filled">▶ 播放</button>
+          <button id="songRewind" aria-label="从头播放">从头听</button>
+          <output id="songClock">0:00 / 0:00</output>
+          <div class="row"><button id="songOriginal">原曲</button><button id="songMix">合奏</button><button id="songLoop">循环</button></div>
+        </div>
+        <div id="songWave">
+          <canvas width="1500" height="190" aria-hidden="true"></canvas>
+          <i></i>
+          <input id="songSeek" type="range" min="0" max="1" value="0" step=".001" aria-label="歌曲播放位置">
+        </div>
+        <div class="head songNow"><span id="songListening"></span><small id="songTrim"></small></div>
+        <div class="head songMixTitle"><h2>分轨混音</h2><div class="row"><button id="songUndo">撤销</button><button id="songReset">重置混音</button></div></div>
+        <div id="songTracks"></div>
+      </div>
+      <aside class="songAssistant">
+        <div class="head"><h2 data-icon="spark">分轨助手</h2><small>本机推理</small></div>
+        <div id="songProgress" hidden>
+          <div class="head"><span id="songTask"></span><button id="songCancel">取消</button></div>
+          <progress id="songMeter" max="1" value="0"></progress>
+          <small id="songSteps"></small>
+        </div>
+        <div id="songVersions">
+          <button data-version="scnet"><b>SCNet · 四轨</b><small>人声、鼓组、贝斯、其他伴奏</small></button>
+          <button data-version="htdemucs_6s"><b>Demucs · 六轨</b><small>尝试单独提取吉他、钢琴</small></button>
+        </div>
+        <p id="songNote" aria-live="polite"></p>
+        <button id="songRefine">尝试细分 · Demucs 六轨</button>
+        <button id="songRetry" hidden>重新分轨 · SCNet</button>
+        <div class="songGuide">
+          <h3>怎样找到想改的声音？</h3>
+          <p>点「独听」听一轨，再点「合奏」回到同一句。静音和音量会写入导出文件，独听和原曲对比只影响试听。</p>
+        </div>
+      </aside>
+    </div>
+    <footer>只在本机处理 · 分轨和调节记录保留在当前页面，刷新或换歌前请导出</footer>
+  </div>
+  <div id="songStatus" role="status"></div>
 </div>
 <div id="work" hidden>
   <aside id="sidebar">
@@ -138,5 +206,6 @@
 <audio id="player" hidden></audio>
 </main>
 <script src="pitch.js"></script><script src="music.js"></script><script src="samples.js"></script><script src="benchmark.js"></script><script src="arranger.js"></script><script src="coach.js"></script><script src="notation.js"></script><script src="studio.js"></script><script src="workspace.js"></script>
+<script src="stem-mix.js"></script><script src="song.js"></script>
 <!-- Samples and credits: SAMPLES.md -->
 </html>

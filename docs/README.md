@@ -1,6 +1,6 @@
 # Hum 2 Compose 项目文档
 
-**当前重点是 [13 · 成曲分轨与编辑](13-song-editing.md)**。[五种方案的真实歌曲对照](14-separation-benchmark.md)已完成首轮评测，可[本地生成试听页](../tools/separation/README.md)。早期[交互设计稿](examples/song-editing/README.md)使用预先制作的分轨。[哼唱创作原型](../README.md)保留，暂停迭代。
+**当前重点是 [13 · 成曲分轨与编辑](13-song-editing.md)**。[本机工作室](../studio/README.md)已支持自己的歌曲导入、SCNet 四轨、Demucs 六轨、混音和合奏导出。[五种方案的真实歌曲对照](14-separation-benchmark.md)已完成首轮评测，可[本地生成试听页](../tools/separation/README.md)。早期[交互设计稿](examples/song-editing/README.md)使用预先制作的分轨。[哼唱创作原型](../README.md)保留，暂停迭代。
 
 > 一位创作者听出了想改的声音，却很难描述它。能否先让他在合奏里找到这个声音，再决定怎么改？
 
@@ -22,7 +22,7 @@
 | [10 · Agent 辅助编曲与合奏](10-agent-arrangement.md) | 怎样分别改乐器、叠加哼唱、拼接乐段？ | 乐器声部原型可用，后两项为需求 |
 | [11 · 时间对齐与音高识别](11-pitch-comparison.md) | 三个开源模型和浏览器算法相比，逐音还原和熟歌识别各有什么差别？ | 769 段配对评测 |
 | [12 · 双引擎与旋律助手](12-dual-engine.md) | 自动估速有多准？双引擎和试听纠错分别带来了多少变化？ | 已实现并复测 |
-| [13 · 成曲分轨与编辑](13-song-editing.md) | 如何导入成曲，分清可能听到的声音和能独立编辑的轨道，再改音量、乐器或歌声？ | 设计稿 v0.1 |
+| [13 · 成曲分轨与编辑](13-song-editing.md) | 如何导入成曲，分清可能听到的声音和能独立编辑的轨道，再改音量、乐器或歌声？ | 整曲分轨混音已实现，局部编辑待开发 |
 | [14 · 真实歌曲分轨评测](14-separation-benchmark.md) | 五种方案听起来有什么差别？哪种适合作为第一遍分轨，哪里仍需试听确认？ | 50 段配对测试与本地试听 |
 | [试听样例说明](examples/arrangement-ab/README.md) | 两版改了什么？每件乐器听起来怎样？ | 人工设计的演示素材 |
 
