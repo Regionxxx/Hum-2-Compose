@@ -68,6 +68,10 @@
       </div>
       <div class="plot"><canvas id="score" height="226" aria-label="乐谱，点击选择音符，卷帘支持拖动"></canvas></div>
       <div class="lane"><button id="original">原声</button><button id="melody" data-icon="play">播放</button><button id="stop" data-icon="stop" aria-label="停止"></button><input id="seek" aria-label="播放位置" type="range" value="0" min="0" max="10" step=".01"><output id="clock"></output></div>
+      <div class="performance">
+        <div class="row"><label for="speed">演奏速度</label><input type="range" id="speed" min="50" max="175" step="5" value="100"><output id="rateLabel" for="speed">1.00×</output><button id="normal" title="恢复原速">原速</button></div>
+        <div class="row"><span>后方间隔</span><button id="shorten" aria-label="缩短间隔 20 毫秒">−</button><output id="gap"></output><button id="lengthen" aria-label="增加间隔 20 毫秒">＋</button><button id="joinNext" title="延长选中音符到下一个音的起点">接下音</button><button id="legato" title="延长前音，填满 350 毫秒以内的空隙，保留更长的停顿">整句连奏</button></div>
+      </div>
       <div class="tools"><div class="row"><button id="prev" aria-label="上一个音符">‹</button><b id="note"></b><button id="next" aria-label="下一个音符">›</button></div><div class="row">
 <button id="down">− 半音</button><button id="up">+ 半音</button><button id="merge">合并后音</button><button id="split">平分</button><button id="undo" disabled>撤销</button><button id="remove">删除</button></div></div>
 
@@ -128,8 +132,11 @@
   </div>
 </div>
 <div id="message" role="status"></div>
-<dialog id="guide"><h2>从哼唱到演奏</h2><p>点击「开始哼唱」，允许使用麦克风，哼一段单声部旋律后点结束。也可以导入 30 秒以内的录音，或先体验示例。</p><p>进入项目后点击任意乐器即可试听，播放中可以随时换音色。切换乐谱不会改变旋律。主旋律可直接导出为 WAV 或 MIDI。</p><p>所有音色均为本地合成。刷新或关闭页面会清空项目，请记得导出。</p><button class="filled" id="gotIt">知道了</button></dialog>
+<dialog id="guide"><h2>从哼唱到演奏</h2><p>点击「开始哼唱」，允许使用麦克风，哼一段单声部旋律后点结束。也可以导入 30 秒以内的录音，或先体验示例。</p><p>钢琴、木吉他、小提琴、萨克斯采用实录采样，竹笛和合成器使用合成音色。播放中可以随时换音色。</p><p>拖动卷帘音块右边缘可以改时长。「整句连奏」会填满 350 毫秒以内的空隙，保留更长的停顿。演奏速度随 WAV 和 MIDI 一起导出。原声与谱面时间轴保持原速。</p><p>刷新或关闭页面会清空项目，请记得导出。</p>
+<p><small>采样经裁剪、重采样、响度调整及编码。钢琴、小提琴与萨克斯来自 Versilian Studios（CC0）。木吉他来自 <a target="_blank" rel="noopener" href="https://github.com/nbrosowsky/tonejs-instruments/tree/master/samples/guitar-acoustic">N. P. Brosowsky / University of Iowa</a>（<a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>）。</small></p>
+<button class="filled" id="gotIt">知道了</button></dialog>
 <audio id="player" hidden></audio>
 </main>
-<script src="pitch.js"></script><script src="music.js"></script><script src="benchmark.js"></script><script src="arranger.js"></script><script src="coach.js"></script><script src="notation.js"></script><script src="studio.js"></script><script src="workspace.js"></script>
+<script src="pitch.js"></script><script src="music.js"></script><script src="samples.js"></script><script src="benchmark.js"></script><script src="arranger.js"></script><script src="coach.js"></script><script src="notation.js"></script><script src="studio.js"></script><script src="workspace.js"></script>
+<!-- Samples and credits: SAMPLES.md -->
 </html>

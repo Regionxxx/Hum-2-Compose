@@ -24,7 +24,7 @@ const views={roll:'钢琴卷帘',numbers:'简谱',staff:'五线谱'};
 function setView(id){
   view=id;
   document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===id));
-  $('scoreHint').textContent=id==='roll'?'点击试听 · 拖动音块调整音高和时间':'固定 C 调 · 时值为近似显示 · 点击试听';
+  $('scoreHint').textContent=id==='roll'?'拖动右边缘改时长 · 间隔按原速显示':'固定 C 调 · 时值为近似显示 · 点击试听';
   draw();
 }
 document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>setView(b.dataset.view));
@@ -36,16 +36,16 @@ function setVoice(i){
   }
   $('voices').querySelectorAll('button').forEach((b,k)=>b.setAttribute('aria-pressed',k===voice));
   const name=Music.voices[i].name;
-  $('playingVoice').textContent=name+' · 点击其他乐器直接试听';
+  $('playingVoice').textContent=name+([0,1,2,4].includes(i)&&typeof InstrumentBank!=='undefined'?' · 实录采样':' · 合成音色')+' · 点击换音色';
   sliders[0].row.firstElementChild.textContent=name;
   sliders[0].volume.setAttribute('aria-label',name+'音量');
 }
 function perform(i){
-  const pos=mode==='melody'&&player.currentTime<duration-.12?player.currentTime:Math.max(0,notes[0].start-.08);
+  const pos=mode==='melody'&&scoreTime()<duration-.12?scoreTime():Math.max(0,notes[0].start-.08);
   setVoice(i);
   if(locked)arrange();
   cursor=pos;
-  play(Music.render(soloPlan(),duration).slice(0,1),'melody',pos);
+  play(performPlan(soloPlan()).slice(0,1),'melody',pos);
 }
 function homePreview(i){
   const same=mode==='audition'&&i===previewId;
@@ -112,7 +112,7 @@ document.querySelectorAll('.quick button').forEach(b=>b.onclick=()=>ask(b.textCo
 function saveCurrent(){
   if(!activeProject)return;
   Object.assign(activeProject,{samples,analysis,originalYin,notes,selected,voice,view,history,locked,style,patterns,levels,muted,changes,
-    bpm:$('bpm').value,align:$('alignExport').checked,open:$('accompany').open,engine:$('engine').textContent,
+    rate,bpm:$('bpm').value,align:$('alignExport').checked,open:$('accompany').open,engine:$('engine').textContent,
     transcript:Array.from($('transcript').children,p=>[p.textContent,p.className==='user'])});
 }
 function listProjects(){
@@ -155,7 +155,7 @@ function enterProject(name,example){
 function openProject(project){
   if(project===activeProject&&!$('work').hidden)return;
   pending?.abort();pending=null;stop();saveCurrent();
-  activeProject=project;
+  activeProject=project;rate=project.rate;
   ({samples,analysis,originalYin,notes,selected,voice,view,history,locked,style,patterns,levels,muted,changes}=project);
   duration=samples.length/Music.sr;plan=stems=draft=null;solo=-1;
   $('seek').max=duration;$('bpm').value=project.bpm;$('alignExport').checked=project.align;
@@ -173,8 +173,8 @@ function goHome(){
 }
 for(const id of ['return','newProject','backHome','mobileBack'])$(id).onclick=goHome;
 $('mobileChat').onclick=()=>$('conversation').classList.toggle('expanded');
-$('soloWav').onclick=()=>download(Music.wav(Music.render(soloPlan(),duration).slice(0,1)),Music.voices[voice].name+'.wav','audio/wav');
-$('soloMidi').onclick=()=>download(Music.midi(soloPlan()),Music.voices[voice].name+'.mid','audio/midi');
+$('soloWav').onclick=()=>download(Music.wav(performPlan(soloPlan()).slice(0,1)),Music.voices[voice].name+'.wav','audio/wav');
+$('soloMidi').onclick=()=>download(Music.midi(Music.atRate(soloPlan(),rate)),Music.voices[voice].name+'.mid','audio/midi');
 $('homeTop').onclick=()=>window.scrollTo({top:0,behavior:'smooth'});
 $('goCreate').onclick=()=>$('brief').focus();
 $('goLibrary').onclick=()=>$('library').scrollIntoView({behavior:'smooth'});

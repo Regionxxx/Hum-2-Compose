@@ -61,6 +61,42 @@ const Music=(()=>{
     {name:'合成器',en:'Synth Lead',gm:80,attack:.015,decay:.42,vib:.001,partials:[1,0,.34,0,.2,0,.14,0,.1]}
   ];
   const tables=new Map();
+  let bank={};
+  function installSamples(data){bank=data}
+  function decode(entry){
+    if(entry[2])return entry[2];
+    const bytes=atob(entry[1]);
+    const data=new Float32Array(bytes.length);
+    for(let j=0;j<data.length;j++){
+      const z=bytes.charCodeAt(j)/127.5-1;
+      data[j]=Math.sign(z)*(256**Math.abs(z)-1)/255;
+    }
+    entry[2]=data;
+    return data;
+  }
+  function sampledTone(x,start,d,p,v,id){
+    const entry=bank[id].reduce((a,b)=>Math.abs(a[0]-p)<=Math.abs(b[0]-p)?a:b);
+    const source=decode(entry),step=22050/sr*2**((p-entry[0])/12);
+    const pluck=id<2,fade=2600,stop=source.length-2,loop=stop-22050;
+    const read=t=>{
+      const k=Math.floor(t);
+      return source[k]+(source[k+1]-source[k])*(t-k);
+    };
+    let index=0;
+    for(let j=0;j<(d+.30)*sr&&start+j<x.length;j++){
+      const t=j/sr;
+      let sample=read(index);
+      if(index>=stop-fade){
+        const offset=index-(stop-fade);
+        sample+=(read(loop+offset)-sample)*offset/fade;
+      }
+      const env=Math.min(1,t*400)*Math.exp(-Math.max(0,t-d)*(pluck?19:26));
+      const sustain=pluck?Math.exp(-Math.max(0,t*step*2-2)*1.45):1;
+      x[start+j]+=sample*env*sustain*v/100;
+      index+=step;
+      if(index>=stop)index-=stop-loop-fade;
+    }
+  }
   function table(id,limit){
     const key=id+':'+limit;
     if(tables.has(key))return tables.get(key);
@@ -92,7 +128,7 @@ const Music=(()=>{
       seed=(Math.imul(1664525,seed)+1013904223)>>>0;
       prev=.74*prev+.26*(seed/2147483648-1);
       tone+=prev*(id===3?.12:id===2?.05:.02)*(.5+2*Math.exp(-u*60));
-      x[start+j]+=.31*envelope*tone*v/100;
+      x[start+j]+=(id===3?.215:id===5?.245:.31)*envelope*tone*v/100;
     }
   }
   function render(plan,duration){
@@ -103,7 +139,8 @@ const Music=(()=>{
         const start=Math.round(sr*toSec(t,plan.bpm)),d=toSec(end-t,plan.bpm);
         const w=2*Math.PI*440*2**((p-69)/12);
         if(k===0&&plan.voice!=null){
-          leadTone(x,start,d,w,v,plan.voice);
+          if(bank[plan.voice])sampledTone(x,start,d,p,v,plan.voice);
+          else leadTone(x,start,d,w,v,plan.voice);
           continue;
         }
         let state=17+t,prev=0;
@@ -188,6 +225,21 @@ const Music=(()=>{
     const offset=Math.round(sr*toSec(plan.tracks[0][0].t,plan.bpm));
     return audio.map(channel=>channel.subarray(offset));
   }
-  return {arrange,render,mix,wav,midi,sr,fromFirstNote,trimMix,voices};
+  // Keep the score in recording seconds and MIDI ticks. Tempo changes the event
+  // clock before rendering, never the sample rate of the resulting audio.
+  function atRate(plan,rate){
+    if(!Number.isFinite(rate)||rate<.5||rate>1.75)throw Error('不支持的演奏速度');
+    return {...plan,bpm:plan.bpm*rate};
+  }
+  function bridge(notes,index,gap){
+    return notes.map((n,i)=>{
+      const next=notes[i+1];
+      if(!next||index!==null&&i!==index)return {...n};
+      if(index===null&&(next.start-n.end>.35+1e-8||next.start<=n.end))return {...n};
+      const end=Math.min(next.start,Math.max(Math.min(n.end,n.start+.06),next.start-gap));
+      return {...n,end};
+    });
+  }
+  return {arrange,render,mix,wav,midi,sr,fromFirstNote,trimMix,voices,installSamples,atRate,bridge};
 })();
 if(typeof module!=="undefined")module.exports=Music;

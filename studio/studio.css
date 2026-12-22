@@ -104,6 +104,12 @@ section,#coach,#accompany{background:var(--panel);border-radius:16px;border:1px 
 .plot{background:#101217;border:1px solid var(--line);border-radius:12px;overflow-x:auto;margin:14px 0;scrollbar-width:thin}
 #score{display:block;cursor:pointer;touch-action:pan-x pan-y}
 .lane,.track{flex-wrap:wrap;gap:8px}.lane input,.track input{flex:1;min-width:60px;accent-color:#9bef68}
+.performance{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;margin-top:13px;padding:10px 0 0;border-top:1px solid var(--line);font-size:12px;color:#bcc2d0}
+.performance .row{gap:6px}
+.performance output{color:var(--lime);font-variant-numeric:tabular-nums;text-align:center;min-width:43px}
+#speed{width:clamp(80px,8vw,146px);accent-color:var(--lime);cursor:pointer}
+#work .performance button{padding:4px 8px;font-size:12px}
+#gap{min-width:53px}#work #legato{color:var(--lime);border-color:#92fa5455}
 .lane output,.track output{font-size:12px;font-variant-numeric:tabular-nums;color:#c0c6d3}
 .tools{border-top:1px solid var(--line);padding-top:13px;margin:12px 0}
 #work .tools button{padding:4px 9px;font-size:12px}.tools b{font-size:12px}

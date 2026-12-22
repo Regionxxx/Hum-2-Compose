@@ -1,7 +1,10 @@
 'use strict';
 const $=id=>document.getElementById(id);
 const player=$('player'),canvas=$('score'),pen=canvas.getContext('2d');
-let voice=0,view='roll',chart;
+let voice=0,view='roll',chart,rate=1;
+const clockRate=key=>['melody','full','previewPart','previewAll'].includes(key)?rate:1;
+const scoreTime=()=>Math.min(duration,player.currentTime*clockRate(mode));
+const performPlan=base=>Music.render(Music.atRate(base,rate),duration/rate);
 const labels=['钢琴','吉他','电贝斯','鼓组'];
 const sliders=[], playKeys=['original','melody','full'];
 let samples, analysis, notes=[], locked=null, selected=0, duration=0, style='flow';
@@ -40,7 +43,7 @@ function play(audio,key,pos=0){
   mode=key;
   if(key==='reference')$('reference').textContent='■ 停止参考';
   else if(key!=='note')$(key).classList.add('active');
-  player.currentTime=pos;
+  player.currentTime=pos/clockRate(key);
   const current=url;
   player.play().catch(e=>{
     if(current===url&&e.name!=='AbortError'){stop();report('无法播放。'+e.message)}
@@ -50,12 +53,12 @@ player.onended=()=>stop();
 $('stop').onclick=()=>stop();
 $('seek').oninput=e=>{
   cursor=+e.target.value;
-  if(playKeys.includes(mode))player.currentTime=cursor;
+  if(playKeys.includes(mode))player.currentTime=cursor/clockRate(mode);
   draw();
 };
 function refresh(){
   if(!player.paused && playKeys.includes(mode)){
-    cursor=Math.min(duration,player.currentTime);draw();
+    cursor=scoreTime();draw();
   }
   requestAnimationFrame(refresh);
 }
@@ -65,44 +68,94 @@ function draw(){
   const bpm=Math.max(50,Math.min(180,+$('bpm').value||96));
   chart=Notation.draw(canvas,notes,view,bpm,duration,cursor,selected,grid);
   rectangles=chart.rectangles;
-  $('seek').value=cursor;$('clock').value=cursor.toFixed(1)+' / '+duration.toFixed(1)+' s';
+  const clock=mode==='original'?1:rate;
+  $('seek').value=cursor;$('clock').value=(cursor/clock).toFixed(1)+' / '+(duration/clock).toFixed(1)+' s';
   const box=canvas.parentElement;
   if(mode&&(playKeys.includes(mode)||mode==='note')&&(chart.playhead>box.scrollLeft+box.clientWidth-8||chart.playhead<box.scrollLeft))
     box.scrollLeft=Math.max(0,chart.playhead-60);
 }
 window.onresize=draw;
 let drag=null;
+const edge=(r,x)=>r.rw>=12&&x>=r.rx+r.rw-7&&x<=r.rx+r.rw+2;
+const under=(r,e)=>e.offsetX>=r.rx-1&&e.offsetX<=r.rx+r.rw+1&&Math.abs(e.offsetY-r.ry)<12;
 canvas.onpointerdown=e=>{
   if(drag||e.button!==0)return;
-  const hit=rectangles.findIndex(r=>e.offsetX>=r.rx-1&&e.offsetX<=r.rx+r.rw+1&&Math.abs(e.offsetY-r.ry)<12);
+  const hit=rectangles.findIndex(r=>under(r,e));
   if(hit<0)return;
   stop(false);
   canvas.setPointerCapture(e.pointerId);
-  drag={hit,x:e.clientX,y:e.clientY,step:chart.step,px:chart.px,src:copy(notes),selected};
+  drag={hit,x:e.clientX,y:e.clientY,resize:edge(rectangles[hit],e.offsetX),step:chart.step,px:chart.px,src:copy(notes),selected};
   selected=hit;
 };
 canvas.onpointermove=e=>{
+  canvas.style.cursor=view==='roll'&&rectangles.some(r=>under(r,e)&&edge(r,e.offsetX))?'ew-resize':'pointer';
   if(!drag||view!=='roll'||e.pointerType==='touch')return;
   const {hit:i,x,y,step,px,src}=drag,n=src[i];
   if(Math.hypot(e.clientX-x,e.clientY-y)<4&&!drag.changed)return;
   drag.changed=true;
+  if(drag.resize){
+    const end=Math.max(Math.min(n.start+.06,n.end),Math.min(src[i+1]?.start??duration,n.end+(e.clientX-x)/px));
+    notes[i]={...n,end};
+    updateGap();draw();return;
+  }
   const shift=Math.max((src[i-1]?.end??0)-n.start,Math.min((e.clientX-x)/px,(src[i+1]?.start??duration)-n.end));
   notes[i]={...n,pitch:Math.max(24,Math.min(96,n.pitch+Math.round((y-e.clientY)/step))),start:n.start+shift,end:n.end+shift};
   draw();
 };
 function release(cancel){
   if(!drag)return;
-  const {hit,src,changed,selected:old}=drag;drag=null;
+  const {hit,src,changed,resize,selected:old}=drag;drag=null;
   if(cancel){notes=src;selected=old;update();return}
-  if(changed){history.push({notes:src,selected:old});invalidate()}
+  if(changed){history.push({notes:src,selected:old,timing:resize});if(resize)timingChanged();else invalidate()}
   choose(hit);
 }
 canvas.onpointerup=()=>release(false);
 canvas.onpointercancel=()=>release(true);
 
+function updateGap(){
+  const n=notes[selected],next=notes[selected+1],gap=next?Math.max(0,next.start-n.end):0;
+  $('gap').value=next?Math.round(gap*1000)+' ms':'末音';
+  $('shorten').disabled=$('joinNext').disabled=!next||gap<.00001;
+  $('lengthen').disabled=!next||n.end-n.start<=.060001;
+  $('legato').disabled=!notes.some((a,i)=>notes[i+1]&&notes[i+1].start-a.end>.00001&&notes[i+1].start-a.end<=.35000001);
+}
+function timingChanged(){
+  if(!locked){invalidate();return}
+  locked=Object.freeze(copy(notes).map(Object.freeze));arrange();review();update();
+}
+function changeGap(index,delta){
+  const gap=index===null?0:Math.max(0,notes[index+1].start-notes[index].end+delta);
+  history.push({notes:copy(notes),selected,timing:true});
+  notes=Music.bridge(notes,index,gap);
+  timingChanged();
+  const start=index===null?notes[0].start:notes[index].start;
+  play(performPlan(soloPlan()).slice(0,1),'melody',Math.max(0,start-.06));
+}
+$('shorten').onclick=()=>changeGap(selected,-.02);
+$('lengthen').onclick=()=>changeGap(selected,.02);
+$('joinNext').onclick=()=>changeGap(selected,-Infinity);
+$('legato').onclick=()=>changeGap(null,0);
+function showSpeed(){
+  $('speed').value=Math.round(rate*100);
+  $('rateLabel').value=rate.toFixed(2)+'×';
+  $('normal').disabled=rate===1;
+}
+function setSpeed(value){
+  const key=mode,pos=playKeys.includes(key)?scoreTime():cursor;
+  rate=value;showSpeed();
+  if(locked)arrange();
+  else if(key)stop();
+  cursor=pos;draw();
+  if(playKeys.includes(key))listen(key);
+}
+$('speed').oninput=()=>$('rateLabel').value=(+$('speed').value/100).toFixed(2)+'×';
+$('speed').onchange=()=>setSpeed(+$('speed').value/100);
+$('normal').onclick=()=>setSpeed(1);
 function update(){
   const n=notes[selected];
-  $('note').textContent=noteName(n.pitch)+' · '+(selected+1)+' / '+notes.length;
+  updateGap();showSpeed();
+  $('note').textContent=noteName(n.pitch)+' · '+(440*2**((n.pitch-69)/12)).toFixed(1)+' Hz · '+(selected+1)+' / '+notes.length;
+  $('note').title='当前音符的目标频率，A4 = 440 Hz';
   $('prev').disabled=selected===0;$('next').disabled=selected===notes.length-1;
   $('up').disabled=n.pitch>=96;$('down').disabled=n.pitch<=24;
   $('split').disabled=n.end-n.start<.16;$('merge').disabled=selected===notes.length-1;
@@ -113,7 +166,7 @@ function update(){
   for(const id of ['wav','midi','full','alignExport'])$(id).disabled=!locked;
   $('mixer').hidden=!locked;
   $('agent').hidden=!locked;
-  $('hint').textContent=locked?'独听只影响试听。WAV 保留音量和静音，MIDI 保留所有声部。':'确认旋律后可试听和导出。速度只影响伴奏，保留哼唱的原始时间。';
+  $('hint').textContent=locked?'独听只影响试听。WAV 保留音量和静音，MIDI 保留所有声部。':'这里的 BPM 只设定伴奏基础拍速。上方「演奏速度」同时控制独奏和合奏。';
   draw();
 }
 function preview(){
@@ -138,7 +191,11 @@ $('split').onclick=()=>edit(n=>{
   const next={...n,start:(n.start+n.end)/2};
   n.end=next.start;notes.splice(selected+1,0,next);
 });
-$('undo').onclick=()=>{({notes,selected}=history.pop());invalidate()};
+$('undo').onclick=()=>{
+  const prior=history.pop();
+  ({notes,selected}=prior);
+  if(prior.timing)timingChanged();else invalidate();
+};
 $('confirm').onclick=()=>{
   stop();locked=Object.freeze(copy(notes).map(Object.freeze));arrange();review();update();
 };
@@ -151,7 +208,7 @@ function listen(key){
   if(key===mode){stop();return}
   const pos=cursor>=duration-.02||mode==='note'?0:cursor;
   if(key==='original')play([samples],key,pos);
-  if(key==='melody')play(Music.render(soloPlan(),duration).slice(0,1),key,pos);
+  if(key==='melody')play(performPlan(soloPlan()).slice(0,1),key,pos);
   if(key==='full')play(mix(),key,pos);
 }
 playKeys.forEach(k=>$(k).onclick=()=>listen(k));
@@ -165,7 +222,7 @@ function mixControls(){
 function remix(){
   mixControls();
   if(mode==='previewPart'||mode==='previewAll')stop();
-  if(mode==='full')play(mix(),'full',Math.min(duration,player.currentTime));
+  if(mode==='full')play(mix(),'full',scoreTime());
 }
 labels.forEach((label,i)=>{
   const row=document.createElement('div');row.className='track';
@@ -184,7 +241,7 @@ function arrange(){
   const bpm=Math.max(50,Math.min(180,Math.round(+$('bpm').value||96)));
   $('bpm').value=bpm;
   plan={...Music.arrange(locked,bpm,style,patterns),voice};
-  stems=Music.render(plan,duration);mixControls();
+  stems=performPlan(plan);mixControls();
   clearProposal();
 }
 for(const id of ['flow','beat'])$(id).onclick=()=>{
@@ -225,7 +282,7 @@ function suggest(make){
     const tracks=plan.tracks.slice();
     tracks[i]=candidate.tracks[i];
     const audio=stems.slice();
-    audio[i]=Music.render({...plan,tracks:tracks.map((t,k)=>i===k?t:[])},duration)[i];
+    audio[i]=performPlan({...plan,tracks:tracks.map((t,k)=>i===k?t:[])})[i];
     draft={...proposal,base:plan,plan:{...plan,tracks},audio};
     selectors.forEach((select,k)=>select.value=draft.next[k]);
     $('draftButtons').hidden=false;
@@ -273,10 +330,10 @@ function download(bytes,filename,type){
 }
 $('wav').onclick=()=>{
   const audio=mix(true);
-  download(Music.wav($('alignExport').checked?Music.trimMix(plan,audio):audio),'hum-'+style+'.wav','audio/wav');
+  download(Music.wav($('alignExport').checked?Music.trimMix(Music.atRate(plan,rate),audio):audio),'hum-'+style+'.wav','audio/wav');
 };
 $('saveSource').onclick=()=>download(Music.wav([samples]),'hum-input.wav','audio/wav');
-$('midi').onclick=()=>download(Music.midi($('alignExport').checked?Music.fromFirstNote(plan):plan),'hum-'+style+'.mid','audio/midi');
+$('midi').onclick=()=>download(Music.midi(Music.atRate($('alignExport').checked?Music.fromFirstNote(plan):plan,rate)),'hum-'+style+'.mid','audio/midi');
 
 let grid=null, alternatives=[], originalYin=[], pending=null;
 function review(){
@@ -351,8 +408,9 @@ for(const id of ['hearSource','hearA','hearB'])$(id).onclick=()=>{
   const n=notes[next.index],whole=next.kind==='timing';
   const a=whole?0:Math.max(0,n.start-.65), b=whole?duration:Math.min(duration,n.end+.65);
   const seq=id==='hearB'?next.notes:notes;
-  const audio=id==='hearSource'?[samples]:Music.mix(Music.render(soloPlan(seq),duration),[1,0,0,0]);
-  play(audio.map(ch=>ch.subarray(Math.round(a*Music.sr),Math.round(b*Music.sr))),id);
+  const audio=id==='hearSource'?[samples]:Music.mix(performPlan(soloPlan(seq)),[1,0,0,0]);
+  const sr=Music.sr/(id==='hearSource'?1:rate);
+  play(audio.map(ch=>ch.subarray(Math.round(a*sr),Math.round(b*sr))),id);
 };
 $('skip').onclick=()=>{stop();alternatives.shift();describe()};
 $('adopt').onclick=()=>{
@@ -369,7 +427,7 @@ function load(pcm,name,example=false){
   const result=Pitch.analyze(pcm,Music.sr);
   if(!result.notes.length)throw Error('没有找到稳定的单音。请靠近麦克风，清楚地哼几个长音。原片段已保留。');
   stop();saveCurrent();analysis=result;samples=pcm;duration=pcm.length/Music.sr;originalYin=result.notes;
-  style='flow';$('bpm').value=96;
+  style='flow';rate=1;$('bpm').value=96;
   $('alignExport').checked=false;
   notes=copy(result.notes);selected=0;history=[];levels=[1,.85,.8,.7];muted=levels.map(()=>false);
   patterns=Arranger.preset(style);$('command').value='';

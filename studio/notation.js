@@ -63,6 +63,7 @@ const Notation=(()=>{
       if(roll){
         const h=Math.max(3,Math.min(17,step*.86));
         ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(a,y(n.pitch)-h/2,len,h,3);ctx.fill();
+        if(i===selected&&len>=12)line(a+len-4,y(n.pitch)-h*.31,a+len-4,y(n.pitch)+h*.31,'#234b2f',2);
         return {rx:a,ry:y(n.pitch),rw:len};
       }
       const b=staff?pos(n.pitch):102;
